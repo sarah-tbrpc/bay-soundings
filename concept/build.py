@@ -221,7 +221,7 @@ def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, sound
 NAV = [(k, v["name"]) for k, v in SECTIONS.items()]
 
 
-def head(title, desc, current=""):
+def head(title, desc, current="", image=None):
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -230,6 +230,11 @@ def head(title, desc, current=""):
 <meta name="robots" content="noindex, nofollow">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+<meta property="og:site_name" content="Bay Soundings (concept)">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+{f'<meta property="og:image" content="{esc(image)}">' if image else ""}
+<meta name="twitter:card" content="{"summary_large_image" if image else "summary"}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400..700&display=swap">
@@ -387,7 +392,7 @@ def page_home():
   <ul class="headlines">{"".join(headline_item(s) for s in items[:3])}</ul>
 </article>""")
     lead_img = lead["image"] or {}
-    return head("Bay Soundings: Tampa Bay's environmental news", "Science and nature news from Florida's largest open-water estuary.") + f"""
+    return head("Bay Soundings: Tampa Bay's environmental news", "Science and nature news from Florida's largest open-water estuary.", image=(lead["image"] or {}).get("large")) + f"""
 <main id="main">
   <section class="chart-masthead" aria-labelledby="lead-h">
     {chart_svg(seed=11)}
@@ -469,7 +474,7 @@ def page_story(s):
         related += [r for r in STORIES if r["id"] != s["id"] and r not in related][: 3 - len(related)]
     im = s["image"] or {}
     credit = f'"{s["title"]}" by {s["byline"]}. Reprinted with permission from Bay Soundings, baysoundings.com.'
-    return head(f'{s["title"]} | Bay Soundings', s["dek"], s["section"]) + f"""
+    return head(f'{s["title"]} | Bay Soundings', s["dek"], s["section"], (s["image"] or {}).get("large")) + f"""
 <main id="main">
   <article class="story">
     <header class="story-head wrap-narrow">
