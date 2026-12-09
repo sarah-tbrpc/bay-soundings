@@ -19,7 +19,7 @@ OUT = Path(__file__).parent
 
 def get(path):
     req = urllib.request.Request(API + path, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=180) as r:
         return json.load(r)
 
 
@@ -66,6 +66,12 @@ def slim_post(p):
 
 def main():
     posts = get("/wp/v2/posts?per_page=40&_embed=wp:featuredmedia,author,wp:term")
+    # plus recent Make a Difference stories, which get their own homepage band
+    mad_id = next(c["id"] for c in get("/wp/v2/categories?slug=make-a-difference&_fields=id"))
+    seen = {p["id"] for p in posts}
+    posts += [p for p in get(f"/wp/v2/posts?per_page=10&categories={mad_id}&_embed=wp:featuredmedia,author,wp:term")
+              if p["id"] not in seen]
+    posts.sort(key=lambda p: p["date"], reverse=True)
     (OUT / "posts.json").write_text(json.dumps([slim_post(p) for p in posts], indent=1, ensure_ascii=False))
 
     events = get("/tribe/events/v1/events?per_page=12").get("events", [])

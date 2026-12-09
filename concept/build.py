@@ -368,11 +368,12 @@ def event_dates():
 def page_home():
     lead, latest = STORIES[0], STORIES[1:4]
     used = {s["id"] for s in [lead, *latest]}  # no story appears twice on the homepage
+    # Make a Difference picks first: it is the band with the fewest candidates
+    mad = [s for s in STORIES if s["make_a_difference"] and s["id"] not in used][:3]
+    used.update(s["id"] for s in mad)
     by_sec = {k: [s for s in STORIES if s["section"] == k and s["id"] not in used] for k in SECTIONS}
     for items in by_sec.values():
         used.update(s["id"] for s in items[:3])
-    mad = [s for s in STORIES if s["make_a_difference"] and s["id"] not in used][:4]
-    used.update(s["id"] for s in mad)
     rest = [s for s in STORIES if s["id"] not in used]
     evs = event_dates()[:3]
     sec_html = []
@@ -419,8 +420,15 @@ def page_home():
 
   <section class="shoal block-band" aria-labelledby="mad-h">
     <div class="wrap">
-      <div class="block-head"><h2 id="mad-h">Make a difference</h2><p>Things you can do at home and in your neighborhood this season.</p></div>
-      <div class="grid-4">{"".join(card(s, dek=False, sizes="(min-width: 900px) 25vw, 50vw") for s in mad)}</div>
+      <div class="block-head"><h2 id="mad-h">Make a difference</h2><p>Things you can do at home and in your neighborhood.</p></div>
+      <div class="grid-4">{"".join(card(s, dek=False, sizes="(min-width: 900px) 25vw, 50vw") for s in mad)}
+        <aside class="invite" aria-labelledby="invite-h">
+          <div class="invite-media" aria-hidden="true">{chart_svg(seed=5, w=600, h=400, cx=360, cy=210, levels=7, rmax=260, soundings=9, channel=True, cls="mini-chart")}</div>
+          <h3 id="invite-h">Doing something for the bay?</h3>
+          <p>Cleanups, plantings, citizen science, a school project. Tell us what your group is up to and it could be the next story here.</p>
+          <a class="btn btn-quiet" href="mailto:editor@baysoundings.com?subject=Make%20a%20difference%3A%20our%20project">Tell the editor</a>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -561,7 +569,7 @@ def page_stories():
     <p class="result-count" role="status" aria-live="polite"></p>
     <ul class="story-list" data-search-list>{"".join(list_item(s, "h2") for s in STORIES)}</ul>
     <p class="empty" hidden>No stories match. Try a shorter word, or <button type="button" class="linkish" data-reset>clear the search</button>.</p>
-    <p class="aside-note">This concept searches the 40 most recent stories. The finished site searches all 620 stories and the print archive.</p>
+    <p class="aside-note">This concept searches the {len(STORIES)} stories in the mockup. The finished site searches all 620 stories and the print archive.</p>
   </section>
   {subscribe_band()}
 </main>""" + footer()
