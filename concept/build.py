@@ -243,9 +243,6 @@ def head(title, desc, current="", image=None):
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<aside class="concept-note" aria-label="About this concept">
-  <p>Redesign concept for review. Stories and photos are live from baysoundings.com; search, forms and the events calendar are mockups.</p>
-</aside>
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="index.html"><img src="assets/bay-soundings-logo.png" width="230" height="60" alt="Bay Soundings, Tampa Bay's environmental news"></a>

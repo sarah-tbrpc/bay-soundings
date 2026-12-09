@@ -66,7 +66,7 @@ inside each section, so nothing is lost and old category links can redirect.
 
 ## What is mocked up
 
-Search covers only the 40 recent stories. The signup form does not send anything.
+There is no on-page banner (removed at Sarah's request), so the mockup parts say so themselves: the signup form answers "Concept only" when submitted, and the search page notes that it covers only the 40 recent stories.
 Event links go to the live site. Photos load from baysoundings.com and are not
 stored in this repository (they belong to the photographers).
 

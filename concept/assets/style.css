@@ -47,10 +47,6 @@ p { margin: 0; }
 .skip { position: absolute; left: -999px; top: 0; background: var(--channel); color: #fff; padding: .75rem 1rem; z-index: 10; }
 .skip:focus { left: 1rem; top: 1rem; }
 
-/* Concept note */
-.concept-note { background: var(--channel); color: #dcecef; font-size: .875rem; }
-.concept-note p { width: min(100% - 2 * var(--gap), var(--wrap)); margin-inline: auto; padding: .5rem 0; }
-
 /* Header */
 .site-header { background: var(--paper); border-bottom: 1px solid var(--rule); position: relative; z-index: 5; }
 .header-row { display: flex; align-items: center; gap: 2rem; min-height: 84px; }
@@ -276,7 +272,7 @@ p { margin: 0; }
   @keyframes survey { to { stroke-dashoffset: 0; } }
 }
 @media print {
-  .concept-note, .site-header, .subscribe, .site-footer, .story-actions, .republish button, .chart { display: none !important; }
+  .site-header, .subscribe, .site-footer, .story-actions, .republish button, .chart { display: none !important; }
 }
 
 /* Homepage "More stories": two columns on wide screens */
