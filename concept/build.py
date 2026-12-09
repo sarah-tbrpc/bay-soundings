@@ -1,0 +1,608 @@
+"""Build the Bay Soundings redesign concept (static HTML) from content/*.json.
+
+    python3 concept/build.py
+
+Writes the pages next to this script. Story photos load from baysoundings.com.
+"""
+import html
+import json
+import math
+import random
+import re
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).parent
+CONTENT = HERE.parent / "content"
+LIVE = "https://baysoundings.com"
+esc = html.escape
+
+POSTS = json.loads((CONTENT / "posts.json").read_text())
+EVENTS = json.loads((CONTENT / "events.json").read_text())
+
+# --- Sections: 29 overlapping categories become six ---------------------------
+SECTIONS = {
+    "water": {
+        "name": "Water",
+        "blurb": "Water quality, stormwater and pollution in the bay and the rivers, lakes and ponds that feed it.",
+        "cats": ["Water Quality", "Pollution"],
+    },
+    "wildlife": {
+        "name": "Wildlife",
+        "blurb": "The fish, birds, insects and mammals of Tampa Bay, and the invasive species that crowd them out.",
+        "cats": ["Fish & Wildlife", "Invasive Species"],
+    },
+    "habitat": {
+        "name": "Habitat",
+        "blurb": "Protecting and restoring seagrass, mangroves, wetlands, wildlife corridors and backyard landscapes.",
+        "cats": ["Habitat Protection & Restoration", "Conservation & Restoration", "Human Impacts"],
+    },
+    "climate": {
+        "name": "Climate",
+        "blurb": "Drought, flooding, heat and storms, and how the region is getting ready for what comes next.",
+        "cats": ["Climate Change"],
+    },
+    "people": {
+        "name": "People",
+        "blurb": "Profiles, history, schools and the businesses and agencies doing the work for the bay.",
+        "cats": ["People and the Bay", "Profiles/Spotlight", "History", "Business & Industry", "Education"],
+    },
+    "explore": {
+        "name": "Explore",
+        "blurb": "Trails, paddles, festivals, field trips and books for getting out on the bay.",
+        "cats": ["Exploring the Bay", "BackBay Adventures", "Things To Do", "Books"],
+    },
+}
+# Order decides a story's home section when it carries several categories.
+PRIORITY = ["water", "wildlife", "climate", "explore", "people", "habitat"]
+SUBTOPIC = {  # filter chips on section pages
+    "water": ["Water Quality", "Pollution", "Stormwater"],
+    "wildlife": ["Fish & Wildlife", "Invasive Species", "Birds"],
+    "habitat": ["Habitat Protection & Restoration", "Conservation & Restoration", "Human Impacts"],
+    "climate": ["Drought", "Flooding", "Resiliency"],
+    "people": ["Profiles/Spotlight", "Education", "Business & Industry", "History"],
+    "explore": ["BackBay Adventures", "Things To Do", "Exploring the Bay", "Books"],
+}
+KEYWORDS = {  # light keyword tags so chips that are not categories still work
+    "Stormwater": r"stormwater|pond|runoff",
+    "Birds": r"bird|owl|egret|spoonbill|vulture",
+    "Drought": r"drought|wildfire",
+    "Flooding": r"flood",
+    "Resiliency": r"resilien",
+}
+
+
+def section_of(p):
+    cats = set(p["categories"])
+    for key in PRIORITY:
+        if cats & set(SECTIONS[key]["cats"]):
+            return key
+    t = (p["title"] + " " + p["excerpt"]).lower()
+    if re.search(r"oyster|orp|shoreline", t):
+        return "habitat"
+    return "habitat"
+
+
+def topics_of(p):
+    found = set(p["categories"])
+    blob = (p["title"] + " " + p["excerpt"] + " " + " ".join(p["tags"])).lower()
+    for name, rx in KEYWORDS.items():
+        if re.search(rx, blob):
+            found.add(name)
+    return sorted(found)
+
+
+# Bylines are typed into the story body in several forms, e.g.
+# "<p><em>By Vicki Parsons, originally published May 18, 2026</em></p>".
+NAME = r"((?:[A-Z][\w.'\-]+)(?:\s+(?:[A-Z][\w.'\-]+|de|van|von)){1,3})"
+BYLINE = re.compile(
+    r"<p[^>]*>\s*(?:<(?:strong|em|b|i)>)?\s*By\s+" + NAME +
+    r"(?:,?\s*orig\w*\s+published[^<]*)?\s*(?:&nbsp;|\s)*(?:</(?:strong|em|b|i)>)?\s*(?:<br\s*/?>)?\s*</p>")
+EXCERPT_BYLINE = re.compile(r"\bBy\s+" + NAME + r"(?:,?\s*orig\w*\s+published\s+[A-Z][a-z]+\.?\s+\d{1,2},\s+\d{4})?\s*")
+
+
+def find_byline(content):
+    for m in list(BYLINE.finditer(content))[:1]:
+        if m.start() < 1500:  # only near the top of the story
+            return html.unescape(m.group(1)).strip(), content[:m.start()] + content[m.end():]
+    return None, content
+
+
+def prepare(p):
+    name, content = find_byline(p["content"])
+    byline = name or p["author"] or "Bay Soundings"
+    words = len(re.sub(r"<[^>]+>", " ", content).split())
+    title = p["title"]
+    fmt = None
+    if title.upper().startswith("OPINION:") or "Opinion" in p["categories"]:
+        fmt = "Opinion"
+        title = re.sub(r"^OPINION:\s*", "", title, flags=re.I)
+    content = re.sub(r"\sclass=\"wp-block-paragraph\"", "", content)
+    # in-story photos link to the bare image file with no text; unwrap them
+    content = re.sub(r"<a [^>]*href=\"[^\"]+\.(?:jpe?g|png|webp|gif|avif)\"[^>]*>\s*(<img[^>]*>)\s*</a>", r"\1", content, flags=re.I)
+    content = re.sub(r"<p>(?:&nbsp;|\s)*</p>", "", content)
+    dek = p["excerpt"].replace("\xa0", " ")
+    if name:
+        dek = re.sub(r"\bBy\s+" + re.escape(name) + r"(?:,?\s*orig\w*\s+published\s+[A-Z][a-z]+\.?\s+\d{1,2},\s+\d{4})?\s*", "", dek)
+    dek = EXCERPT_BYLINE.sub("", dek) if dek.startswith("By ") else dek
+    dek = re.sub(r"^(Column|Opinion)\s+", "", dek).strip()
+    dek = re.sub(r"\s*(\[(?:&hellip;|…|\.\.\.)\]|…|&hellip;)\s*$", "…", dek)
+    if len(dek) > 220:
+        dek = dek[:220].rsplit(" ", 1)[0] + "…"
+    sec = section_of(p)
+    return {
+        **p,
+        "title": title,
+        "format": fmt,
+        "byline": byline,
+        "body": content,
+        "minutes": max(1, round(words / 230)),
+        "dek": dek,
+        # WordPress fills empty excerpts with the opening words; don't repeat them above the story
+        "dek_is_lede": re.sub(r"\W+", " ", html.unescape(re.sub(r"<[^>]+>", " ", content))).strip().startswith(
+            re.sub(r"\W+", " ", dek.rstrip("…")).strip()[:80]),
+        "section": sec,
+        "topics": topics_of(p),
+        "make_a_difference": "Make a Difference" in p["categories"],
+        "dt": datetime.fromisoformat(p["date"]),
+        "url": f"story-{p['slug']}.html",
+    }
+
+
+STORIES = [prepare(p) for p in POSTS]
+
+
+def nice_date(dt):
+    return f"{dt:%B} {dt.day}, {dt.year}"
+
+
+# --- Nautical chart art --------------------------------------------------------
+def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, soundings=46, channel=True, cls="chart"):
+    """Bathymetric contour lines with italic depth soundings, drawn like a NOAA chart."""
+    rnd = random.Random(seed)
+    harmonics = [(k, rnd.uniform(0.03, 0.12) / k ** 0.35, rnd.uniform(0, 2 * math.pi)) for k in range(2, 7)]
+    sx, sy, rot = 0.78, 1.35, -0.55
+
+    def shape(theta, lvl):
+        wob = sum(a * (1 + 0.25 * math.sin(lvl * 1.7 + ph)) * math.sin(k * theta + ph + lvl * 0.08) for k, a, ph in harmonics)
+        return 1 + wob
+
+    def point(theta, r):
+        x, y = r * math.cos(theta) * sx, r * math.sin(theta) * sy
+        c, s = math.cos(rot), math.sin(rot)
+        return cx + x * c - y * s, cy + x * s + y * c
+
+    def ring(R, lvl, n=96):
+        pts = [point(2 * math.pi * i / n, R * shape(2 * math.pi * i / n, lvl)) for i in range(n)]
+        d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
+        for i in range(n):  # closed Catmull-Rom spline as cubic Beziers
+            p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
+            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+            d += f" C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"
+        return d + "Z"
+
+    radii = [rmax * (1 - i / (levels + 0.6)) ** 1.15 for i in range(levels)]
+    paths = []
+    for i, R in enumerate(radii):
+        weight = "1.6" if i % 4 == 0 else "0.9"
+        paths.append(f'<path d="{ring(R, i)}" stroke-width="{weight}"/>')
+    # soundings: depth rises toward the deepest ring, in feet like Tampa Bay charts
+    nums = []
+    tries = 0
+    placed = []
+    while len(nums) < soundings and tries < 4000:
+        tries += 1
+        x, y = rnd.uniform(40, w - 40), rnd.uniform(40, h - 30)
+        if any((x - a) ** 2 + (y - b) ** 2 < 70 ** 2 for a, b in placed):
+            continue
+        c, s = math.cos(-rot), math.sin(-rot)
+        dx, dy = x - cx, y - cy
+        lx, ly = (dx * c - dy * s) / sx, (dx * s + dy * c) / sy
+        r, th = math.hypot(lx, ly), math.atan2(ly, lx)
+        depth_idx = sum(1 for i, R in enumerate(radii) if r < R * shape(th, i))
+        depth = max(1, round(depth_idx * 3.1 + rnd.uniform(-1.5, 2.5)))
+        placed.append((x, y))
+        frac = rnd.random() < 0.3 and depth < 12
+        label = f"{depth}<tspan dy=\"5\" font-size=\"0.72em\">{rnd.randint(1, 9)}</tspan>" if frac else str(depth)
+        nums.append(f'<text x="{x:.0f}" y="{y:.0f}">{label}</text>')
+    extra = ""
+    if channel:
+        a, b = point(math.pi * 0.98, rmax * 1.5), point(-0.1, rmax * 0.35)
+        mx, my = point(math.pi * 0.55, rmax * 0.55)
+        extra = (f'<path class="channel" d="M{a[0]:.0f},{a[1]:.0f} Q{mx:.0f},{my:.0f} {b[0]:.0f},{b[1]:.0f}"/>'
+                 f'<circle class="buoy" cx="{(a[0] + mx) / 2:.0f}" cy="{(a[1] + my) / 2 - 16:.0f}" r="5"/>'
+                 f'<circle class="buoy" cx="{(mx + b[0]) / 2:.0f}" cy="{(my + b[1]) / 2 + 14:.0f}" r="5"/>')
+    return (f'<svg class="{cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
+            f'<g class="contours">{"".join(paths)}</g>{extra}<g class="soundings">{"".join(nums)}</g></svg>')
+
+
+# --- Shared page parts ---------------------------------------------------------
+NAV = [(k, v["name"]) for k, v in SECTIONS.items()]
+
+
+def head(title, desc, current=""):
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Public+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<aside class="concept-note" aria-label="About this concept">
+  <p>Redesign concept for review. Stories and photos are live from baysoundings.com; search, forms and the events calendar are mockups.</p>
+</aside>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html"><img src="assets/bay-soundings-logo.png" width="230" height="60" alt="Bay Soundings, Tampa Bay's environmental news"></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Sections">
+      <ul class="nav-sections">
+        {"".join(f'<li><a href="section-{k}.html"{" aria-current=\"page\"" if current == k else ""}>{esc(n)}</a></li>' for k, n in NAV)}
+      </ul>
+      <ul class="nav-utility">
+        <li><a href="events.html"{" aria-current=\"page\"" if current == "events" else ""}>Events</a></li>
+        <li><a href="stories.html"{" aria-current=\"page\"" if current == "stories" else ""}>Search stories</a></li>
+        <li><a class="btn btn-buoy" href="#subscribe">Subscribe</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+"""
+
+
+def subscribe_band():
+    return """
+<section class="subscribe" id="subscribe" aria-labelledby="subscribe-h">
+  <div class="wrap subscribe-inner">
+    <div>
+      <h2 id="subscribe-h">Get new stories by email</h2>
+      <p>One email when new stories are published, usually twice a month. Unsubscribe any time.</p>
+    </div>
+    <form class="subscribe-form" novalidate>
+      <label for="sub-email">Email address</label>
+      <div class="field-row">
+        <input id="sub-email" name="email" type="email" autocomplete="email" required>
+        <button class="btn btn-buoy" type="submit">Subscribe</button>
+      </div>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>"""
+
+
+def footer():
+    return f"""
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <img src="assets/bay-soundings-logo-white.png" width="230" height="60" alt="Bay Soundings" loading="lazy">
+      <p>Tampa Bay's environmental news, covering Florida's largest open-water estuary and the people, places and creatures that make it so compelling.</p>
+      <p>Published by the <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a>, 4000 Gateway Centre Blvd., Suite 100, Pinellas Park, FL 33782.</p>
+    </div>
+    <nav aria-label="Sections, footer">
+      <h2>Sections</h2>
+      <ul>{"".join(f'<li><a href="section-{k}.html">{esc(n)}</a></li>' for k, n in NAV)}</ul>
+    </nav>
+    <nav aria-label="About Bay Soundings">
+      <h2>About</h2>
+      <ul>
+        <li><a href="{LIVE}/about-us/">About us</a></li>
+        <li><a href="{LIVE}/our-sponsors/">Our sponsors</a></li>
+        <li><a href="{LIVE}/glossary/">Glossary</a></li>
+        <li><a href="{LIVE}/legacy-archives-2/">Print archive</a></li>
+        <li><a href="events.html">Events</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Talk to the editor</h2>
+      <ul>
+        <li><a href="mailto:editor@baysoundings.com?subject=Letter%20to%20the%20editor">Write a letter to the editor</a></li>
+        <li><a href="mailto:editor@baysoundings.com?subject=News%20for%20Bay%20Soundings">Send us your news or an event</a></li>
+        <li><a href="{LIVE}/about-us/">Republish our stories</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <p>© {datetime.now().year} Tampa Bay Regional Planning Council. Photos may not be reprinted without written permission.</p>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>"""
+
+
+def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", eager=False):
+    im = story.get("image")
+    if not im:
+        return f'<div class="img-fallback {cls}" aria-hidden="true">{chart_svg(seed=story["id"], soundings=10, levels=6, channel=False, cls="mini-chart")}</div>'
+    src = im.get(size) or im["full"]
+    srcset = ", ".join(f"{u} {wd}w" for u, wd in ((im.get("medium"), 768), (im.get("large"), 1024)) if u)
+    w, h = im.get("width") or 4, im.get("height") or 3
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img class="{cls}" src="{esc(src)}" srcset="{esc(srcset)}" sizes="{sizes}" '
+            f'width="{w}" height="{h}" alt="{esc(im.get("alt") or "")}" {load} decoding="async">')
+
+
+def label(story):
+    sec = SECTIONS[story["section"]]["name"]
+    fmt = f'<span class="format">{story["format"]}</span>' if story["format"] else ""
+    return f'<p class="label"><a href="section-{story["section"]}.html">{sec}</a>{fmt}</p>'
+
+
+def card(story, size="medium", dek=True, h="h3", sizes="(min-width: 900px) 33vw, 100vw"):
+    return f"""
+<article class="card">
+  <a class="card-media" href="{story["url"]}" tabindex="-1" aria-hidden="true">{img(story, size, sizes=sizes)}</a>
+  {label(story)}
+  <{h} class="card-title"><a href="{story["url"]}">{esc(story["title"])}</a></{h}>
+  {f'<p class="card-dek">{esc(story["dek"])}</p>' if dek else ""}
+  <p class="meta"><span>{esc(story["byline"])}</span> <time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p>
+</article>"""
+
+
+def headline_item(story):
+    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a> <time datetime="{story["date"][:10]}">{story["dt"]:%b} {story["dt"].day}</time></li>"""
+
+
+def event_dates():
+    out = []
+    for e in EVENTS:
+        dt = datetime.fromisoformat(e["start"].replace(" ", "T"))
+        out.append({**e, "dt": dt})
+    return out
+
+
+# --- Pages ---------------------------------------------------------------------
+def page_home():
+    lead, latest = STORIES[0], STORIES[1:4]
+    used = {s["id"] for s in [lead, *latest]}  # no story appears twice on the homepage
+    by_sec = {k: [s for s in STORIES if s["section"] == k and s["id"] not in used] for k in SECTIONS}
+    for items in by_sec.values():
+        used.update(s["id"] for s in items[:3])
+    mad = [s for s in STORIES if s["make_a_difference"] and s["id"] not in used][:4]
+    used.update(s["id"] for s in mad)
+    rest = [s for s in STORIES if s["id"] not in used]
+    evs = event_dates()[:3]
+    sec_html = []
+    for k, v in SECTIONS.items():
+        items = by_sec[k]
+        if not items:
+            continue
+        top = items[0]
+        sec_html.append(f"""
+<article class="section-tile">
+  <h3><a href="section-{k}.html">{v["name"]}</a></h3>
+  <p class="section-blurb">{esc(v["blurb"])}</p>
+  <a class="tile-media" href="{top["url"]}" tabindex="-1" aria-hidden="true">{img(top, "medium", sizes="(min-width: 900px) 30vw, 100vw")}</a>
+  <ul class="headlines">{"".join(headline_item(s) for s in items[:3])}</ul>
+</article>""")
+    lead_img = lead["image"] or {}
+    return head("Bay Soundings: Tampa Bay's environmental news", "Science and nature news from Florida's largest open-water estuary.") + f"""
+<main id="main">
+  <section class="chart-masthead" aria-labelledby="lead-h">
+    {chart_svg(seed=11)}
+    <div class="wrap lead">
+      <div class="lead-text">
+        {label(lead)}
+        <h1 id="lead-h" class="lead-title"><a href="{lead["url"]}">{esc(lead["title"])}</a></h1>
+        <p class="lead-dek">{esc(lead["dek"])}</p>
+        <p class="meta"><span>By {esc(lead["byline"])}</span> <time datetime="{lead["date"][:10]}">{nice_date(lead["dt"])}</time> <span>{lead["minutes"]} min read</span></p>
+      </div>
+      <figure class="lead-figure">
+        <a href="{lead["url"]}" tabindex="-1" aria-hidden="true">{img(lead, "large", "lead-img", sizes="(min-width: 900px) 55vw, 100vw", eager=True)}</a>
+        {f'<figcaption>{esc(lead_img.get("caption"))}</figcaption>' if lead_img.get("caption") else ""}
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="latest-h">
+    <div class="block-head"><h2 id="latest-h">Latest stories</h2><a href="stories.html">All stories</a></div>
+    <div class="grid-3">{"".join(card(s) for s in latest)}</div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="sections-h">
+    <div class="block-head"><h2 id="sections-h">Sections</h2></div>
+    <div class="section-grid">{"".join(sec_html)}</div>
+  </section>
+
+  <section class="shoal block-band" aria-labelledby="mad-h">
+    <div class="wrap">
+      <div class="block-head"><h2 id="mad-h">Make a difference</h2><p>Things you can do at home and in your neighborhood this season.</p></div>
+      <div class="grid-4">{"".join(card(s, dek=False, sizes="(min-width: 900px) 25vw, 50vw") for s in mad)}</div>
+    </div>
+  </section>
+
+  <section class="wrap block events-block" aria-labelledby="events-h">
+    <div class="block-head"><h2 id="events-h">Upcoming on the bay</h2><a href="events.html">All events</a></div>
+    <ol class="event-list">{"".join(event_item(e) for e in evs)}</ol>
+    <p class="aside-note">Have an event for the calendar? <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">Send it to the editor</a>.</p>
+  </section>
+
+  <section class="wrap block" aria-labelledby="more-h">
+    <div class="block-head"><h2 id="more-h">More stories</h2></div>
+    <ul class="story-list two-col">{"".join(list_item(s) for s in rest[:8])}</ul>
+    <p><a class="btn btn-quiet" href="stories.html">Browse all stories</a></p>
+  </section>
+  {subscribe_band()}
+</main>""" + footer()
+
+
+def event_item(e, h="h3"):
+    dt = e["dt"]
+    return f"""
+<li class="event">
+  <p class="event-date" aria-hidden="true"><span class="m">{dt:%b}</span><span class="d">{dt.day}</span></p>
+  <div>
+    <{h}><a href="{esc(e["url"])}">{esc(e["title"])}</a></{h}>
+    <p class="meta"><time datetime="{dt:%Y-%m-%dT%H:%M}">{dt:%A}, {nice_date(dt)}, {dt.strftime("%I:%M %p").lstrip("0").lower().replace(":00", "")}</time></p>
+    <p class="meta">{esc(e["venue"])}{", " + esc(e["city"]) if e.get("city") else ""}</p>
+  </div>
+</li>"""
+
+
+def list_item(s, h="h3"):
+    return f"""
+<li class="list-item" data-section="{s["section"]}" data-topics="{esc("|".join(s["topics"]))}" data-search="{esc((s["title"] + " " + s["dek"] + " " + s["byline"]).lower())}">
+  <a class="list-media" href="{s["url"]}" tabindex="-1" aria-hidden="true">{img(s, "medium", sizes="200px")}</a>
+  <div>
+    {label(s)}
+    <{h}><a href="{s["url"]}">{esc(s["title"])}</a></{h}>
+    <p class="card-dek">{esc(s["dek"])}</p>
+    <p class="meta"><span>{esc(s["byline"])}</span> <time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time></p>
+  </div>
+</li>"""
+
+
+def page_story(s):
+    related = [r for r in STORIES if r["section"] == s["section"] and r["id"] != s["id"]][:3]
+    if len(related) < 3:
+        related += [r for r in STORIES if r["id"] != s["id"] and r not in related][: 3 - len(related)]
+    im = s["image"] or {}
+    credit = f'"{s["title"]}" by {s["byline"]}. Reprinted with permission from Bay Soundings, baysoundings.com.'
+    return head(f'{s["title"]} | Bay Soundings', s["dek"], s["section"]) + f"""
+<main id="main">
+  <article class="story">
+    <header class="story-head wrap-narrow">
+      {label(s)}
+      <h1>{esc(s["title"])}</h1>
+      {"" if s["dek_is_lede"] else f'<p class="story-dek">{esc(s["dek"])}</p>'}
+      <div class="byline-row">
+        <p class="meta"><span>By {esc(s["byline"])}</span> <time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time> <span>{s["minutes"]} min read</span></p>
+        <div class="story-actions">
+          <button class="btn btn-quiet" type="button" data-share>Share</button>
+          <a class="btn btn-quiet" href="#republish">Republish</a>
+        </div>
+      </div>
+    </header>
+    {f'''<figure class="story-hero wrap-wide">{img(s, "full", sizes="(min-width: 1200px) 1100px, 100vw", eager=True)}
+      {f"<figcaption>{esc(im.get('caption'))}</figcaption>" if im.get("caption") else ""}</figure>''' if im else ""}
+    <div class="story-body wrap-narrow">
+      {s["body"]}
+    </div>
+    <footer class="story-foot wrap-narrow">
+      <p class="topics">Filed under {", ".join(f'<a href="section-{s["section"]}.html">{esc(t)}</a>' for t in s["categories"] if t != "Uncategorized")}</p>
+      <section class="republish" id="republish" aria-labelledby="rep-h">
+        <h2 id="rep-h">Republish this story</h2>
+        <p>Newsletters and other publications may reprint Bay Soundings stories free of charge with this credit. Photos need separate written permission.</p>
+        <p class="credit" id="credit-text">{esc(credit)}</p>
+        <button class="btn btn-quiet" type="button" data-copy="credit-text">Copy credit line</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </section>
+      <p class="letters">Something to add? <a href="mailto:editor@baysoundings.com?subject=Letter%3A%20{esc(s["title"])}">Write a letter to the editor</a>.</p>
+    </footer>
+  </article>
+  <section class="wrap block" aria-labelledby="related-h">
+    <div class="block-head"><h2 id="related-h">More from {SECTIONS[s["section"]]["name"]}</h2><a href="section-{s["section"]}.html">All {SECTIONS[s["section"]]["name"]} stories</a></div>
+    <div class="grid-3">{"".join(card(r, dek=False) for r in related)}</div>
+  </section>
+  {subscribe_band()}
+</main>""" + footer()
+
+
+def page_section(key):
+    v = SECTIONS[key]
+    items = [s for s in STORIES if s["section"] == key]
+    # a story counts toward a section's chips if any of its topics match
+    chips = [c for c in SUBTOPIC[key] if any(c in s["topics"] for s in STORIES)]
+    pool = [s for s in STORIES if s["section"] == key or set(s["topics"]) & set(v["cats"])]
+    lead = items[0] if items else pool[0]
+    others = [s for s in pool if s is not lead]
+    return head(f'{v["name"]} | Bay Soundings', v["blurb"], key) + f"""
+<main id="main">
+  <section class="chart-masthead section-masthead" aria-labelledby="sec-h">
+    {chart_svg(seed=len(key) * 13 + 3, levels=8, soundings=30, channel=False)}
+    <div class="wrap section-intro">
+      <h1 id="sec-h">{v["name"]}</h1>
+      <p>{esc(v["blurb"])}</p>
+    </div>
+  </section>
+  <section class="wrap block section-lead" aria-label="Top story">
+    {card(lead, "large", h="h2", sizes="(min-width: 900px) 60vw, 100vw")}
+  </section>
+  <section class="wrap block" aria-labelledby="all-h">
+    <div class="block-head"><h2 id="all-h">All {v["name"]} stories</h2></div>
+    <div class="chips" role="group" aria-label="Filter by topic">
+      <button type="button" class="chip" aria-pressed="true" data-topic="">All</button>
+      {"".join(f'<button type="button" class="chip" aria-pressed="false" data-topic="{esc(c)}">{esc(c.replace(" & ", " and "))}</button>' for c in chips)}
+    </div>
+    <ul class="story-list" data-filter-list>{"".join(list_item(s) for s in others)}</ul>
+    <p class="empty" hidden>No stories match that topic yet. <button type="button" class="linkish" data-reset>Show all {v["name"]} stories</button></p>
+  </section>
+  {subscribe_band()}
+</main>""" + footer()
+
+
+def page_stories():
+    return head("All stories | Bay Soundings", "Search every Bay Soundings story.", "stories") + f"""
+<main id="main">
+  <section class="wrap block search-page" aria-labelledby="search-h">
+    <h1 id="search-h">All stories</h1>
+    <form class="search-form" role="search" onsubmit="return false">
+      <label for="q">Search stories</label>
+      <input id="q" type="search" placeholder="Try seagrass, PFAS or Crescent Lake" autocomplete="off">
+      <label for="sec">Section</label>
+      <select id="sec">
+        <option value="">All sections</option>
+        {"".join(f'<option value="{k}">{v["name"]}</option>' for k, v in SECTIONS.items())}
+      </select>
+    </form>
+    <p class="result-count" role="status" aria-live="polite"></p>
+    <ul class="story-list" data-search-list>{"".join(list_item(s, "h2") for s in STORIES)}</ul>
+    <p class="empty" hidden>No stories match. Try a shorter word, or <button type="button" class="linkish" data-reset>clear the search</button>.</p>
+    <p class="aside-note">This concept searches the 40 most recent stories. The finished site searches all 620 stories and the print archive.</p>
+  </section>
+  {subscribe_band()}
+</main>""" + footer()
+
+
+def page_events():
+    evs = event_dates()
+    return head("Events | Bay Soundings", "Bay-related events and activities around Tampa Bay.", "events") + f"""
+<main id="main">
+  <section class="chart-masthead section-masthead" aria-labelledby="ev-h">
+    {chart_svg(seed=29, levels=8, soundings=30, channel=True)}
+    <div class="wrap section-intro">
+      <h1 id="ev-h">Events</h1>
+      <p>Bird walks, cleanups, festivals and talks around Tampa Bay.</p>
+    </div>
+  </section>
+  <section class="wrap block events-block" aria-label="Upcoming events">
+    <ol class="event-list">{"".join(event_item(e, "h2") for e in evs)}</ol>
+    <p class="aside-note">Have an event for the calendar? <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">Send it to the editor</a> with the date, time, place and a link.</p>
+  </section>
+  {subscribe_band()}
+</main>""" + footer()
+
+
+def favicon():
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#28687b"/>'
+            '<path d="M8 40c8-6 16-6 24 0s16 6 24 0M8 28c8-6 16-6 24 0s16 6 24 0" fill="none" stroke="#dcecef" stroke-width="4" stroke-linecap="round"/></svg>')
+
+
+def main():
+    out = {"index.html": page_home(), "stories.html": page_stories(), "events.html": page_events()}
+    for k in SECTIONS:
+        out[f"section-{k}.html"] = page_section(k)
+    for s in STORIES:
+        out[s["url"]] = page_story(s)
+    for name, doc in out.items():
+        (HERE / name).write_text(doc)
+    (HERE / "assets" / "favicon.svg").write_text(favicon())
+    (HERE / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
+    print(f"wrote {len(out)} pages")
+    for k in SECTIONS:
+        print(f"  {k:9} {sum(1 for s in STORIES if s['section'] == k)} stories")
+
+
+if __name__ == "__main__":
+    main()
