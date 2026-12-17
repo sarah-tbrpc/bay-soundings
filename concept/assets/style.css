@@ -176,13 +176,18 @@ p { margin: 0; }
 .story-actions { display: flex; gap: .5rem; }
 .story-actions .btn { padding: .55rem .95rem; font-size: .875rem; }
 .story-hero { margin-block: 2rem 0; }
-.story-hero img { width: 100%; max-height: 78vh; object-fit: cover; border-radius: var(--radius); }
+/* the story's top photo is never cropped: whole photo, no taller than the screen, centered */
+.story-hero img { width: auto; height: auto; max-width: 100%; max-height: 80vh; margin-inline: auto; border-radius: var(--radius); }
+/* fixed-shape crops (cards, tiles): keep the top of tall photos, where faces usually are */
+img.is-portrait { object-position: 50% 15%; }
 .story-hero figcaption, .story-body figcaption { font: italic .9375rem/1.45 var(--serif); color: var(--muted); margin-top: .6rem; max-width: var(--narrow); margin-inline: auto; }
 .story-body { font-family: var(--serif); font-size: 1.25rem; line-height: 1.65; padding-top: 2.25rem; }
 .story-body > * + * { margin-top: 1.25em; }
 .story-body h2, .story-body h3 { margin-top: 2em; font-size: 1.6rem; }
 .story-body p strong:only-child { font-family: var(--serif); font-size: 1.45rem; color: var(--channel); font-weight: 600; display: block; margin-top: .75em; line-height: 1.25; }
-.story-body figure { margin-inline: 0; }
+.story-body figure { margin: 2rem 0; }
+.story-body figure img, .story-body p > img:only-child { width: 100%; height: auto; }
+.story-body img.is-portrait { width: auto; max-width: 100%; max-height: 80vh; margin-inline: auto; }
 .story-body figure img { border-radius: var(--radius); }
 .story-body .wp-block-image a { display: block; }
 .story-body ul, .story-body ol { padding-left: 1.25em; }
@@ -190,9 +195,6 @@ p { margin: 0; }
 .story-body blockquote { margin-inline: 0; padding-left: 1.25rem; border-left: 3px solid var(--teal); font-style: italic; }
 .story-body iframe { max-width: 100%; }
 .story-body .wp-block-embed iframe, .story-body .wp-block-video video { width: 100%; aspect-ratio: 16 / 9; height: auto; }
-.story-body .alignleft, .story-body .alignright { max-width: 50%; }
-.story-body .alignleft { float: left; margin: .3em 1.5em 1em 0; }
-.story-body .alignright { float: right; margin: .3em 0 1em 1.5em; }
 .story-body .wp-block-columns { display: flex; gap: 1.5rem; }
 .story-foot { padding-block: 2.5rem 1rem; clear: both; }
 .topics { font-size: .9375rem; color: var(--muted); }
@@ -212,16 +214,40 @@ p { margin: 0; }
 .form-status:empty { display: none; }
 .subscribe .form-status { color: #fff; }
 
-/* Footer */
-.site-footer { background: #0c2a33; color: #b9d3d9; padding-top: 3rem; font-size: .9375rem; }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.3fr; gap: var(--gap); }
-.footer-about img { width: 200px; margin-bottom: 1rem; }
-.footer-about p + p { margin-top: .75rem; }
-.site-footer h2 { font: 600 .9375rem var(--sans); color: #fff; margin-bottom: .75rem; }
-.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
-.site-footer a { color: #dcecef; }
-.site-footer a:hover { color: #fff; }
-.footer-base { border-top: 1px solid #23505d; margin-top: 2.5rem; padding-block: 1.25rem 2rem; font-size: .8125rem; }
+/* Footer: same layout as the tbrpc.org footer, in Bay Soundings colors */
+.site-footer { background: #fff; color: var(--muted); padding-block: 3rem 1.75rem; font-size: .9375rem; border-top: 1px solid var(--rule); }
+.site-footer a { color: var(--channel); font-weight: 600; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; text-decoration-color: var(--buoy); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.ft-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 2.5rem 4rem; }
+.ft-id { flex: 0 1 44rem; min-width: 0; }
+.ft-logo { display: inline-block; margin-bottom: 1.4rem; }
+.ft-logo img { width: min(280px, 100%); }
+.ft-contact { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .6rem; }
+.ft-contact span { color: var(--buoy); }
+.ft-addr { margin-top: .25rem; }
+.ft-contact a, .ft-addr a { font-weight: 500; }
+/* links in a row with dividers; a divider that would start a wrapped line is clipped away */
+.ft-row-wrap { margin: calc(1.35rem - 4px) 0 -4px -4px; padding: 4px 0 4px 4px; overflow: hidden; }
+.ft-row { display: flex; flex-wrap: wrap; margin-left: -1.6rem; row-gap: .45rem; font-size: 1.0625rem; }
+.ft-row a { position: relative; margin-left: 1.6rem; white-space: nowrap; }
+.ft-row a::before { content: ""; position: absolute; left: -.85rem; top: 50%; width: 1.5px; height: 1.05em; margin-top: -.52em; background: var(--buoy); }
+.ft-follow { flex: none; }
+.ft-follow h2 { margin: .35rem 0 .85rem; font: 600 1.3rem/1.25 var(--serif); color: var(--channel); }
+.ft-socials { display: flex; gap: .6rem; margin-bottom: 1.4rem; }
+.ft-socials a { width: 42px; height: 42px; border-radius: 50%; background: var(--channel); color: #fff; display: inline-grid; place-items: center; }
+.ft-socials a:hover { background: var(--buoy); color: #fff; }
+.ft-socials svg { width: 22px; height: 22px; }
+.ft-pub { font-size: .875rem; margin-bottom: .35rem; }
+.ft-tbrpc { display: block; width: 230px; margin-bottom: .7rem; }
+.ft-tbrpc:hover { opacity: .8; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; }
+.site-footer li { padding: .3rem 0; }
+.ft-bottom { border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 1.35rem; }
+.ft-links { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; }
+.ft-links a { font-weight: 500; font-size: .9rem; }
+.ft-meta { display: flex; flex-wrap: wrap; gap: .25rem 2.5rem; margin-top: 1rem; font-size: .9rem; }
+.ft-meta b { color: var(--channel); font-weight: 600; margin-left: .35rem; }
+.ft-legal { margin-top: 1.2rem; font-size: .82rem; line-height: 1.55; }
 
 /* Responsive */
 @media (max-width: 1080px) {
@@ -237,7 +263,6 @@ p { margin: 0; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event-list { grid-template-columns: 1fr; max-width: 40rem; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
   .lead { grid-template-columns: 1fr; }
@@ -259,10 +284,8 @@ p { margin: 0; }
 @media (max-width: 560px) {
   .brand img { width: 170px; }
   .grid-4, .section-grid { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: 1fr; }
   .field-row { flex-direction: column; }
   .story-body { font-size: 1.1875rem; }
-  .story-body .alignleft, .story-body .alignright { float: none; max-width: 100%; margin: 0; }
   .story-body .wp-block-columns { flex-direction: column; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -280,7 +303,12 @@ p { margin: 0; }
   .story-list.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
   .story-list.two-col .list-item { grid-template-columns: 160px minmax(0, 1fr); }
 }
-.story-body figure img { max-height: 85vh; width: auto; margin-inline: auto; }
+
+@media (max-width: 800px) {
+  .ft-top { flex-direction: column; gap: 2rem; }
+  .ft-id { flex: none; }
+  .ft-meta { flex-direction: column; gap: .3rem; }
+}
 
 /* "Make a difference" invitation tile: sits in the card grid, drawn as a chart */
 .invite { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }

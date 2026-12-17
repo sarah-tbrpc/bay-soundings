@@ -63,6 +63,19 @@ inside each section, so nothing is lost and old category links can redirect.
 - **Section** (6): big section name on the chart, lead story, topic filters.
 - **All stories:** search box and section filter.
 - **Events:** list from The Events Calendar.
+- **Footer:** same layout as the tbrpc.org footer, since Bay Soundings is a TBRPC
+  publication: logo, contact and address, link row, Follow Bay Soundings, "A
+  publication of" TBRPC, then the policy links, page editor, public records
+  custodian and the Florida public-records notice.
+
+## Photos
+
+- Photos inside a story always fill the text column. WordPress's fixed widths,
+  "medium" sizes and left/right floats from older posts are ignored.
+- The photo at the top of a story is never cropped. Tall photos show whole,
+  no taller than the screen.
+- Cards and tiles need a fixed shape, so they crop; tall photos crop from near
+  the top, where faces usually are.
 
 ## What is mocked up
 

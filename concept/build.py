@@ -108,6 +108,16 @@ def find_byline(content):
     return None, content
 
 
+def fit_story_img(m):
+    """In-story photos fill the text column: drop WordPress's fixed widths, size hints and floats."""
+    tag = re.sub(r'\s(?:style|sizes)="[^"]*"', "", m.group(0))
+    tag = tag.replace("<img", '<img sizes="(min-width: 760px) 680px, 100vw"', 1)
+    w, h = re.search(r'\swidth="(\d+)"', tag), re.search(r'\sheight="(\d+)"', tag)
+    if w and h and int(h.group(1)) > int(w.group(1)):
+        tag = re.sub(r'\sclass="', ' class="is-portrait ', tag, count=1) if ' class="' in tag else tag.replace("<img", '<img class="is-portrait"', 1)
+    return tag
+
+
 def prepare(p):
     name, content = find_byline(p["content"])
     byline = name or p["author"] or "Bay Soundings"
@@ -121,6 +131,8 @@ def prepare(p):
     # in-story photos link to the bare image file with no text; unwrap them
     content = re.sub(r"<a [^>]*href=\"[^\"]+\.(?:jpe?g|png|webp|gif|avif)\"[^>]*>\s*(<img[^>]*>)\s*</a>", r"\1", content, flags=re.I)
     content = re.sub(r"<p>(?:&nbsp;|\s)*</p>", "", content)
+    content = re.sub(r"<img[^>]*>", fit_story_img, content)
+    content = re.sub(r"(<figure[^>]*?)\sstyle=\"[^\"]*\"", r"\1", content)
     dek = p["excerpt"].replace("\xa0", " ")
     if name:
         dek = re.sub(r"\bBy\s+" + re.escape(name) + r"(?:,?\s*orig\w*\s+published\s+[A-Z][a-z]+\.?\s+\d{1,2},\s+\d{4})?\s*", "", dek)
@@ -282,40 +294,60 @@ def subscribe_band():
 </section>"""
 
 
-def footer():
+# Social icons as on tbrpc.org (wordpress/build_footer.py in 2027-web-update), plus X
+ICONS = {
+    "Facebook": '<svg viewBox="0.1 1.15 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8h3.3z"/></svg>',
+    "Instagram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r="1.15" fill="currentColor" stroke="none"/></svg>',
+    "LinkedIn": '<svg viewBox="0.15 0.25 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 8.5H3.6V21h2.9V8.5zM5 3.5a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zM21 13.3c0-3.3-1.8-5-4.3-5-1.9 0-2.8 1-3.3 1.8V8.5H10.5V21h2.9v-6.2c0-1.6.3-3.2 2.3-3.2s2.3 1.9 2.3 3.3V21H21v-7.7z"/></svg>',
+    "X": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>',
+}
+SOCIALS = [  # from baysoundings.com
+    ("Facebook", "https://www.facebook.com/BaySoundings/"),
+    ("Instagram", "https://www.instagram.com/baysoundings"),
+    ("LinkedIn", "https://www.linkedin.com/company/bay-soundings"),
+    ("X", "https://x.com/Bay_Soundings"),
+]
+LEGAL = ("Under Florida law, email addresses are public records. If you do not want your email address released in "
+         "response to a public records request, do not send electronic mail to this entity. Instead, contact this office "
+         "by calling (727) 570-5151 or in writing to 4000 Gateway Centre Blvd., Suite 100, Pinellas Park, Florida 33782.")
+MAP = "https://www.google.com/maps/search/?api=1&amp;query=4000+Gateway+Centre+Blvd+Suite+100+Pinellas+Park+FL+33782"
+
+
+def footer(updated=None):
+    """Same structure as the tbrpc.org footer: Bay Soundings is a TBRPC publication."""
+    updated = updated or datetime.now()
+    row = [("About Us", f"{LIVE}/about-us/"), ("Our Sponsors", f"{LIVE}/our-sponsors/"), ("Glossary", f"{LIVE}/glossary/"),
+           ("Print Archive", f"{LIVE}/legacy-archives-2/"), ("Events", "events.html")]
     return f"""
 <footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer-about">
-      <img src="assets/bay-soundings-logo-white.png" width="230" height="60" alt="Bay Soundings" loading="lazy">
-      <p>Tampa Bay's environmental news, covering Florida's largest open-water estuary and the people, places and creatures that make it so compelling.</p>
-      <p>Published by the <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a>, 4000 Gateway Centre Blvd., Suite 100, Pinellas Park, FL 33782.</p>
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-id">
+        <a class="ft-logo" href="index.html"><img src="assets/bay-soundings-logo.png" width="230" height="60" alt="Bay Soundings home" loading="lazy"></a>
+        <p class="ft-contact"><a href="mailto:editor@baysoundings.com">editor@baysoundings.com</a><span aria-hidden="true">|</span><a href="tel:+17275705151">727-570-5151</a></p>
+        <p class="ft-addr"><a href="{MAP}">4000 Gateway Centre Blvd. Suite 100, Pinellas Park, Florida 33782</a></p>
+        <nav class="ft-row-wrap" aria-label="About Bay Soundings"><span class="ft-row">{"".join(f'<a href="{u}">{t}</a>' for t, u in row)}</span></nav>
+      </div>
+      <div class="ft-follow">
+        <h2>Follow Bay Soundings</h2>
+        <div class="ft-socials">{"".join(f'<a href="{u}" aria-label="{n}">{ICONS[n]}</a>' for n, u in SOCIALS)}</div>
+        <p class="ft-pub">A publication of</p>
+        <a class="ft-tbrpc" href="https://tbrpc.org/"><img src="assets/tbrpc-logo.png" width="600" height="105" alt="Tampa Bay Regional Planning Council" loading="lazy"></a>
+        <ul><li><a href="#subscribe">Get new stories by email</a></li></ul>
+      </div>
     </div>
-    <nav aria-label="Sections, footer">
-      <h2>Sections</h2>
-      <ul>{"".join(f'<li><a href="section-{k}.html">{esc(n)}</a></li>' for k, n in NAV)}</ul>
-    </nav>
-    <nav aria-label="About Bay Soundings">
-      <h2>About</h2>
-      <ul>
-        <li><a href="{LIVE}/about-us/">About us</a></li>
-        <li><a href="{LIVE}/our-sponsors/">Our sponsors</a></li>
-        <li><a href="{LIVE}/glossary/">Glossary</a></li>
-        <li><a href="{LIVE}/legacy-archives-2/">Print archive</a></li>
-        <li><a href="events.html">Events</a></li>
-      </ul>
-    </nav>
-    <div>
-      <h2>Talk to the editor</h2>
-      <ul>
-        <li><a href="mailto:editor@baysoundings.com?subject=Letter%20to%20the%20editor">Write a letter to the editor</a></li>
-        <li><a href="mailto:editor@baysoundings.com?subject=News%20for%20Bay%20Soundings">Send us your news or an event</a></li>
-        <li><a href="{LIVE}/about-us/">Republish our stories</a></li>
-      </ul>
+    <div class="ft-bottom">
+      <nav class="ft-links" aria-label="Policies">
+        <a href="https://tbrpc.org/#popup-disclaimer">Non-Discrimination &amp; Civil Rights</a>
+        <a href="https://tbrpc.org/#popup-accessibility">Accessibility</a>
+      </nav>
+      <div class="ft-meta">
+        <span>Page Last Updated:<b>{updated:%b %d, %Y}</b></span>
+        <span>Editor:<b>Victoria Parsons</b></span>
+        <span>Public Records Custodian:<b>Maria Robles</b></span>
+      </div>
+      <p class="ft-legal">{LEGAL} Photos may not be reprinted without written permission. © {datetime.now().year} Tampa Bay Regional Planning Council.</p>
     </div>
-  </div>
-  <div class="wrap footer-base">
-    <p>© {datetime.now().year} Tampa Bay Regional Planning Council. Photos may not be reprinted without written permission.</p>
   </div>
 </footer>
 <script src="assets/site.js" defer></script>
@@ -328,8 +360,10 @@ def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", ea
     if not im:
         return f'<div class="img-fallback {cls}" aria-hidden="true">{chart_svg(seed=story["id"], soundings=10, levels=6, channel=False, cls="mini-chart")}</div>'
     src = im.get(size) or im["full"]
-    srcset = ", ".join(f"{u} {wd}w" for u, wd in ((im.get("medium"), 768), (im.get("large"), 1024)) if u)
     w, h = im.get("width") or 4, im.get("height") or 3
+    srcset = ", ".join(f"{u} {wd}w" for u, wd in ((im.get("medium"), 768), (im.get("large"), 1024), (im.get("full"), w)) if u)
+    if h > w:
+        cls = f"{cls} is-portrait".strip()
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     return (f'<img class="{cls}" src="{esc(src)}" srcset="{esc(srcset)}" sizes="{sizes}" '
             f'width="{w}" height="{h}" alt="{esc(im.get("alt") or "")}" {load} decoding="async">')
@@ -516,7 +550,7 @@ def page_story(s):
     <div class="grid-3">{"".join(card(r, dek=False) for r in related)}</div>
   </section>
   {subscribe_band()}
-</main>""" + footer()
+</main>""" + footer(s["dt"])
 
 
 def page_section(key):
