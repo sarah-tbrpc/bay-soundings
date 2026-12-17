@@ -651,7 +651,7 @@ def host_tag(e):
 def event_item(e, h="h3"):
     dt = e["dt"]
     return f"""
-<li class="event" data-topics="{esc(e["host"])}">
+<li class="event event-{HOSTS[e["host"]]}" data-topics="{esc(e["host"])}">
   <p class="event-date" aria-hidden="true"><span class="m">{dt:%b}</span><span class="d">{dt.day}</span></p>
   <div>
     {host_tag(e)}

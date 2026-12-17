@@ -130,6 +130,7 @@ p { margin: 0; }
 .event-date { display: grid; justify-items: center; border: 1.5px solid var(--buoy); border-radius: var(--radius); padding: .4rem 0 .5rem; color: var(--buoy); }
 .event-date .m { font: 600 .8125rem var(--sans); }
 .event-date .d { font: italic 500 2rem/1 var(--serif); }
+.event-tbrpc .event-date { border-color: var(--teal); color: var(--teal); }  /* date box takes its host's color, as the dot does */
 .event :is(h2, h3) { font-size: 1.25rem; margin-bottom: .35rem; }
 .aside-note { margin-top: 1.5rem; color: var(--muted); font-size: .9375rem; }
 
