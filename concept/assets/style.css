@@ -115,6 +115,7 @@ p { margin: 0; }
 .img-fallback { position: relative; background: var(--shoal); overflow: hidden; }
 .mini-chart { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mini-chart .contours path { fill: none; stroke: var(--shoal-line); }
+.mini-chart path { vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .mini-chart .soundings text { font: italic 400 34px var(--serif); fill: #6b98a2; }
 
 /* Sections on the homepage: a gazetteer, not a card wall */

@@ -195,8 +195,8 @@ def note(x, y, s):
     return f'<text x="{x:.0f}" y="{y:.0f}">{s}</text>'
 
 
-def svg(cls, w, h, strokes, notes, extra="", defs=""):
-    return (f'<svg class="{cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{defs}'
+def svg(cls, w, h, strokes, notes, extra="", defs="", fit="xMidYMid"):
+    return (f'<svg class="{cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="{fit} slice" aria-hidden="true" focusable="false">{defs}'
             f'<g class="contours">{"".join(strokes)}</g>{extra}<g class="soundings">{"".join(notes)}</g></svg>')
 
 
@@ -225,7 +225,7 @@ def rings(rnd, cx, cy, levels, rmax, sx=0.78, sy=1.35, rot=-0.55):
     return strokes, point, level_at
 
 
-def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, soundings=46, channel=True, cls="chart", xmin=40):
+def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, soundings=46, channel=True, cls="chart", xmin=40, fit="xMidYMid"):
     """Water: bathymetric contours with italic depth soundings, drawn like a NOAA chart."""
     rnd = random.Random(seed)
     strokes, point, level_at = rings(rnd, cx, cy, levels, rmax)
@@ -246,7 +246,7 @@ def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, sound
         extra = (f'<path class="channel" d="M{a[0]:.0f},{a[1]:.0f} Q{mx:.0f},{my:.0f} {b[0]:.0f},{b[1]:.0f}"/>'
                  f'<circle class="buoy" cx="{(a[0] + mx) / 2:.0f}" cy="{(a[1] + my) / 2 - 16:.0f}" r="5"/>'
                  f'<circle class="buoy" cx="{(mx + b[0]) / 2:.0f}" cy="{(my + b[1]) / 2 + 14:.0f}" r="5"/>')
-    return svg(cls, w, h, strokes, notes, extra)
+    return svg(cls, w, h, strokes, notes, extra, fit=fit)
 
 
 # Section mastheads: the same chart language, each drawing something from its topic.
@@ -323,7 +323,7 @@ def art_people(rnd):
     """A planning map: a waterfront neighborhood's streets and lots, a pier, and the shore path."""
     shore = lambda y: 1000 + 70 * math.sin(y * 0.008 + 0.6)
     edge = [(shore(y), y) for y in range(-40, H + 81, 40)]
-    land_id = f"land{rnd.randint(1000, 9999)}"
+    land_id = f"land{rnd.getrandbits(32):x}"
     defs = f'<defs><clipPath id="{land_id}"><path d="{spline(edge)} L{W + 40},{H + 80} L{W + 40},-40Z"/></clipPath></defs>'
     streets, lots = "", ""
     for bx in range(760, 1900, 130):
@@ -372,11 +372,13 @@ ART = {"wildlife": art_wildlife, "habitat": art_habitat, "climate": art_climate,
        "explore": art_explore, "events": art_events}
 
 
-def masthead_svg(topic, seed=3):
+def masthead_svg(topic, seed=3, cls="chart"):
+    # card thumbnails (mini-chart) crop to the right, where each drawing has its detail
+    fit = "xMaxYMid" if cls == "mini-chart" else "xMidYMid"
     if topic not in ART:
-        return chart_svg(seed=seed, levels=8, soundings=30, channel=True, xmin=640)
+        return chart_svg(seed=seed, levels=8, soundings=30, channel=True, xmin=640, cls=cls, fit=fit)
     strokes, notes, extra, *defs = ART[topic](random.Random(seed))
-    return svg("chart", W, H, strokes, notes, extra, *defs)
+    return svg(cls, W, H, strokes, notes, extra, *defs, fit=fit)
 
 
 # --- Shared page parts ---------------------------------------------------------
@@ -510,7 +512,7 @@ def footer(updated=None):
 def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", eager=False):
     im = story.get("image")
     if not im:
-        return f'<div class="img-fallback {cls}" aria-hidden="true">{chart_svg(seed=story["id"], soundings=10, levels=6, channel=False, cls="mini-chart")}</div>'
+        return f'<div class="img-fallback {cls}" aria-hidden="true">{masthead_svg(story["section"], story["id"], "mini-chart")}</div>'
     src = im.get(size) or im["full"]
     w, h = im.get("width") or 4, im.get("height") or 3
     srcset = ", ".join(f"{u} {wd}w" for u, wd in ((im.get("medium"), 768), (im.get("large"), 1024), (im.get("full"), w)) if u)
@@ -534,12 +536,12 @@ def card(story, size="medium", dek=True, h="h3", sizes="(min-width: 900px) 33vw,
   {label(story)}
   <{h} class="card-title"><a href="{story["url"]}">{esc(story["title"])}</a></{h}>
   {f'<p class="card-dek">{esc(story["dek"])}</p>' if dek else ""}
-  <p class="meta"><span>By {esc(story["byline"])}</span> <time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p>
+  <p class="meta"><time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time> <span>By {esc(story["byline"])}</span></p>
 </article>"""
 
 
 def headline_item(story):
-    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta">{f'<span>By {esc(story["byline"])}</span> ' if story["byline"] else ""}<time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p></li>"""
+    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta"><time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time>{f' <span>By {esc(story["byline"])}</span>' if story["byline"] else ""}</p></li>"""
 
 
 TODAY = date.today()
@@ -898,7 +900,7 @@ def page_home():
         {label(lead)}
         <h1 id="lead-h" class="lead-title"><a href="{lead["url"]}">{esc(lead["title"])}</a></h1>
         <p class="lead-dek">{esc(lead["dek"])}</p>
-        <p class="meta"><span>By {esc(lead["byline"])}</span> <time datetime="{lead["date"][:10]}">{nice_date(lead["dt"])}</time> <span>{lead["minutes"]} min read</span></p>
+        <p class="meta"><time datetime="{lead["date"][:10]}">{nice_date(lead["dt"])}</time> <span>By {esc(lead["byline"])}</span> <span>{lead["minutes"]} min read</span></p>
       </div>
       <figure class="lead-figure">
         <a href="{lead["url"]}" tabindex="-1" aria-hidden="true">{img(lead, "large", "lead-img", sizes="(min-width: 900px) 55vw, 100vw", eager=True)}</a>
@@ -955,7 +957,7 @@ def list_item(s, h="h3"):
     {label(s)}
     <{h}><a href="{s["url"]}">{esc(s["title"])}</a></{h}>
     <p class="card-dek">{esc(s["dek"])}</p>
-    <p class="meta"><span>By {esc(s["byline"])}</span> <time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time></p>
+    <p class="meta"><time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time> <span>By {esc(s["byline"])}</span></p>
   </div>
 </li>"""
 
@@ -974,7 +976,7 @@ def page_story(s):
       <h1>{esc(s["title"])}</h1>
       {"" if s["dek_is_lede"] else f'<p class="story-dek">{esc(s["dek"])}</p>'}
       <div class="byline-row">
-        <p class="meta"><span>By {esc(s["byline"])}</span> <time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time> <span>{s["minutes"]} min read</span></p>
+        <p class="meta"><time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time> <span>By {esc(s["byline"])}</span> <span>{s["minutes"]} min read</span></p>
         <div class="story-actions">
           <button class="btn btn-quiet" type="button" data-share>Share</button>
           <a class="btn btn-quiet" href="#republish">Republish</a>
