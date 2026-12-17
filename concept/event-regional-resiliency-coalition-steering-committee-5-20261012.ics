@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:regional-resiliency-coalition-steering-committee-5-20261012@baysounding
+ s.com
+DTSTAMP:20261217T173257
+DTSTART:20261012T120000
+DTEND:20261012T140000
+SUMMARY:Regional Resiliency Coalition Steering Committee
+LOCATION:4000 Gateway Centre Blvd.\, Suite 100\, Pinellas Park\, FL\, 33782
+URL:https://tbrpc.org/event/regional-resiliency-coalition-steering-committe
+ e-5/
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:composting-workshop-2-20261003@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261003T083000
+DTEND:20261003T093000
+SUMMARY:Composting Workshop
+LOCATION:5339 County Road 579\, Seffner\, FL\, 33584
+URL:https://baysoundings.com/event/composting-workshop-2/2026-10-03/
+END:VEVENT
+END:VCALENDAR

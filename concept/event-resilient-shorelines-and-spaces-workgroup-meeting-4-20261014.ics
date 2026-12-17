@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:resilient-shorelines-and-spaces-workgroup-meeting-4-20261014@baysoundin
+ gs.com
+DTSTAMP:20261217T173257
+DTSTART:20261014T100000
+DTEND:20261014T113000
+SUMMARY:Resilient Shorelines and Spaces Workgroup Meeting
+LOCATION:Online
+URL:https://tbrpc.org/event/resilient-shorelines-and-spaces-workgroup-meeti
+ ng-4/
+END:VEVENT
+END:VCALENDAR

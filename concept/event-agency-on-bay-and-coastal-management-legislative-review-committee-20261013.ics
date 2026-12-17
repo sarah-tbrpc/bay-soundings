@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:agency-on-bay-and-coastal-management-legislative-review-committee-20261
+ 013@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261013T140000
+DTEND:20261013T160000
+SUMMARY:Agency on Bay and Coastal Management – Legislative Review Committ
+ ee
+LOCATION:Online
+URL:https://tbrpc.org/event/agency-on-bay-and-coastal-management-legislativ
+ e-review-committee/
+END:VEVENT
+END:VCALENDAR

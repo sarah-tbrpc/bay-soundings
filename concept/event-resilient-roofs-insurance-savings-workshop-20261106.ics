@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:resilient-roofs-insurance-savings-workshop-20261106@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261106T090000
+DTEND:20261106T130000
+SUMMARY:Resilient Roofs & Insurance Savings Workshop
+LOCATION:4000 Gateway Centre Blvd.\, Suite 100\, Pinellas Park\, FL\, 33782
+URL:https://tbrpc.org/event/resilient-roofs-insurance-savings-workshop/
+END:VEVENT
+END:VCALENDAR

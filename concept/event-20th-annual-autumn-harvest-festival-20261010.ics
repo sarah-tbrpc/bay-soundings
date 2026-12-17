@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:20th-annual-autumn-harvest-festival-20261010@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261010T100000
+DTEND:20261010T150000
+SUMMARY:20th Annual Autumn Harvest Festival
+LOCATION:2900 31ST ST S Gate 2\, St. Petersburg\, FL\, 33712
+URL:https://baysoundings.com/event/20th-annual-autumn-harvest-festival/
+END:VEVENT
+END:VCALENDAR

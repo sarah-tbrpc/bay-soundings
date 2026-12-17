@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:florida-native-plant-sale-20261024@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261024T090000
+DTEND:20261024T130000
+SUMMARY:FLORIDA NATIVE PLANT SALE
+LOCATION:2432 Collier Parkway\, Land O’ Lakes\, FL
+URL:https://baysoundings.com/event/florida-native-plant-sale/
+END:VEVENT
+END:VCALENDAR

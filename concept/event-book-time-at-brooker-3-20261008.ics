@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:book-time-at-brooker-3-20261008@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261008T103000
+DTEND:20261008T110000
+SUMMARY:Book Time at Brooker
+LOCATION:3940 Keystone Road\, Tarpon Springs\, FL\, 34688
+URL:https://baysoundings.com/event/book-time-at-brooker-3/2026-10-08/
+END:VEVENT
+END:VCALENDAR

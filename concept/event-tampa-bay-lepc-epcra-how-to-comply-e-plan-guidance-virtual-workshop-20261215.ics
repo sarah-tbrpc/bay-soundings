@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:tampa-bay-lepc-epcra-how-to-comply-e-plan-guidance-virtual-workshop-202
+ 61215@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261215T100000
+DTEND:20261215T110000
+SUMMARY:Tampa Bay LEPC EPCRA How-to-Comply E-Plan Guidance Virtual Workshop
+LOCATION:Online
+URL:https://tbrpc.org/event/tampa-bay-lepc-epcra-how-to-comply-e-plan-guida
+ nce-virtual-workshop/
+END:VEVENT
+END:VCALENDAR

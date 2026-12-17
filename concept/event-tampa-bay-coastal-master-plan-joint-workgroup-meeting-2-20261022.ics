@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:tampa-bay-coastal-master-plan-joint-workgroup-meeting-2-20261022@baysou
+ ndings.com
+DTSTAMP:20261217T173257
+DTSTART:20261022T130000
+DTEND:20261022T150000
+SUMMARY:Tampa Bay Coastal Master Plan – Joint Workgroup Meeting
+LOCATION:4000 Gateway Centre Blvd.\, Suite 100\, Pinellas Park\, FL\, 33782
+URL:https://tbrpc.org/event/tampa-bay-coastal-master-plan-joint-workgroup-m
+ eeting-2/
+END:VEVENT
+END:VCALENDAR

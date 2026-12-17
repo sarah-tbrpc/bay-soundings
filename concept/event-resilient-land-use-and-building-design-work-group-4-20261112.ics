@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:resilient-land-use-and-building-design-work-group-4-20261112@baysoundin
+ gs.com
+DTSTAMP:20261217T173257
+DTSTART:20261112T133000
+DTEND:20261112T150000
+SUMMARY:Resilient Land Use and Building Design Work Group
+LOCATION:Online
+URL:https://tbrpc.org/event/resilient-land-use-and-building-design-work-gro
+ up-4/
+END:VEVENT
+END:VCALENDAR

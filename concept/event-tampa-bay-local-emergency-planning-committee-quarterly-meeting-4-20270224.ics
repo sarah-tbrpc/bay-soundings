@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:tampa-bay-local-emergency-planning-committee-quarterly-meeting-4-202702
+ 24@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20270224T103000
+DTEND:20270224T120000
+SUMMARY:Tampa Bay Local Emergency Planning Committee Quarterly Meeting
+LOCATION:4000 Gateway Centre Blvd.\, Suite 100\, Pinellas Park\, FL\, 33782
+URL:https://tbrpc.org/event/tampa-bay-local-emergency-planning-committee-qu
+ arterly-meeting-4/
+END:VEVENT
+END:VCALENDAR

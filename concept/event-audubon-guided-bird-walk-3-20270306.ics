@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:audubon-guided-bird-walk-3-20270306@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20270306T080000
+DTEND:20270306T100000
+SUMMARY:Audubon Guided Bird Walk
+LOCATION:2750 Park Trail Lane\, Clearwater\, FL
+URL:https://baysoundings.com/event/audubon-guided-bird-walk-3/2027-03-06/
+END:VEVENT
+END:VCALENDAR

@@ -22,7 +22,7 @@
     const apply = (topic) => {
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.topic === topic)));
       let shown = 0;
-      $$('.list-item', filterList).forEach((li) => {
+      $$('[data-topics]', filterList).forEach((li) => {
         const ok = !topic || li.dataset.topics.split('|').includes(topic);
         li.hidden = !ok;
         if (ok) shown++;
@@ -31,6 +31,22 @@
     };
     chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.topic)));
     $$('[data-reset]').forEach((b) => b.addEventListener('click', () => apply('')));
+  }
+
+  // Events calendar: one month at a time
+  const months = $$('.cal-month');
+  if (months.length) {
+    const title = $('.cal-title');
+    const [prev, next] = $$('[data-cal]');
+    let i = months.findIndex((t) => !t.hidden);
+    const show = () => {
+      months.forEach((t, k) => { t.hidden = k !== i; });
+      title.textContent = months[i].dataset.title;
+      prev.disabled = i === 0;
+      next.disabled = i === months.length - 1;
+    };
+    [prev, next].forEach((b) => b.addEventListener('click', () => { i += Number(b.dataset.cal); show(); }));
+    show();
   }
 
   // All-stories search

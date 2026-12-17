@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:tampa-bay-regional-gis-data-technology-group-4-20261106@baysoundings.co
+ m
+DTSTAMP:20261217T173257
+DTSTART:20261106T100000
+DTEND:20261106T110000
+SUMMARY:Tampa Bay Regional GIS Data & Technology Group
+LOCATION:Online
+URL:https://tbrpc.org/event/tampa-bay-regional-gis-data-technology-group-4/
+END:VEVENT
+END:VCALENDAR

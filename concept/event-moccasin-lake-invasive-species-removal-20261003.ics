@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:moccasin-lake-invasive-species-removal-20261003@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261003T090000
+DTEND:20261003T110000
+SUMMARY:Moccasin Lake Invasive Species Removal
+LOCATION:2750 Park Trail Lane\, Clearwater\, FL
+URL:https://baysoundings.com/event/moccasin-lake-invasive-species-removal/
+END:VEVENT
+END:VCALENDAR

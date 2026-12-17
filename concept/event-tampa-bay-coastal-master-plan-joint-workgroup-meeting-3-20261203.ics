@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:tampa-bay-coastal-master-plan-joint-workgroup-meeting-3-20261203@baysou
+ ndings.com
+DTSTAMP:20261217T173257
+DTSTART:20261203T130000
+DTEND:20261203T150000
+SUMMARY:Tampa Bay Coastal Master Plan – Joint Workgroup Meeting
+LOCATION:Online
+URL:https://tbrpc.org/event/tampa-bay-coastal-master-plan-joint-workgroup-m
+ eeting-3/
+END:VEVENT
+END:VCALENDAR

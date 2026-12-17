@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:the-life-of-a-dead-tree-3-20261017@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261017T103000
+DTEND:20261017T120000
+SUMMARY:The Life of a Dead Tree
+LOCATION:3940 Keystone Road\, Tarpon Springs\, FL\, 34688
+URL:https://baysoundings.com/event/the-life-of-a-dead-tree-3/
+END:VEVENT
+END:VCALENDAR

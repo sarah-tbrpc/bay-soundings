@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:hazardous-materials-emergency-preparedness-hmep-quarterly-meeting-20270
+ 224@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20270224T093000
+DTEND:20270224T103000
+SUMMARY:Hazardous Materials Emergency Preparedness (HMEP) Quarterly Meeting
+LOCATION:4000 Gateway Centre Blvd.\, Suite 100\, Pinellas Park\, FL\, 33782
+URL:https://tbrpc.org/event/hazardous-materials-emergency-preparedness-hmep
+ -quarterly-meeting/
+END:VEVENT
+END:VCALENDAR

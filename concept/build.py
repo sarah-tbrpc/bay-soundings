@@ -9,7 +9,9 @@ import json
 import math
 import random
 import re
-from datetime import datetime
+import calendar
+import urllib.parse
+from datetime import date, datetime
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -537,12 +539,182 @@ def headline_item(story):
     return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta">{f'<span>{esc(story["byline"])}</span> ' if story["byline"] else ""}<time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p></li>"""
 
 
+TODAY = date.today()
+HOSTS = {"Bay Soundings": "bs", "TBRPC": "tbrpc"}
+
+
+def clock(dt):
+    return dt.strftime("%I:%M %p").lstrip("0").lower().replace(":00", "")
+
+
 def event_dates():
     out = []
     for e in EVENTS:
-        dt = datetime.fromisoformat(e["start"].replace(" ", "T"))
-        out.append({**e, "dt": dt})
+        dt, end = (datetime.fromisoformat(e[k].replace(" ", "T")) for k in ("start", "end"))
+        when = "All day" if e["all_day"] else clock(dt) + (f" to {clock(end)}" if end.date() == dt.date() and end > dt else "")
+        out.append({**e, "dt": dt, "when": when, "page": f"event-{e['slug']}-{dt:%Y%m%d}.html"})
     return out
+
+
+ALL_EVENTS = event_dates()
+UPCOMING = [e for e in ALL_EVENTS if e["dt"].date() >= TODAY]
+
+
+def host_tag(e):
+    return f'<span class="host host-{HOSTS[e["host"]]}">{esc(e["host"])}</span>'
+
+
+def event_item(e, h="h3"):
+    dt = e["dt"]
+    return f"""
+<li class="event" data-topics="{esc(e["host"])}">
+  <p class="event-date" aria-hidden="true"><span class="m">{dt:%b}</span><span class="d">{dt.day}</span></p>
+  <div>
+    {host_tag(e)}
+    <{h}><a href="{e["page"]}">{esc(e["title"])}</a></{h}>
+    <p class="meta"><time datetime="{dt:%Y-%m-%dT%H:%M}">{dt:%A}, {nice_date(dt)}, {e["when"]}</time></p>
+    <p class="meta">{esc(e["venue"] or "Online")}{", " + esc(e["city"]) if e.get("city") else ""}</p>
+  </div>
+</li>"""
+
+
+def calendar_months():
+    """One table per month that has events; JS shows one at a time, starting with this month."""
+    months = sorted({(e["dt"].year, e["dt"].month) for e in ALL_EVENTS})
+    start = (TODAY.year, TODAY.month) if (TODAY.year, TODAY.month) in months else months[0]
+    by_day = {}
+    for e in ALL_EVENTS:
+        by_day.setdefault(e["dt"].date(), []).append(e)
+    tables = []
+    for y, m in months:
+        rows = ""
+        for week in calendar.Calendar(firstweekday=6).monthdatescalendar(y, m):
+            cells = ""
+            for d in week:
+                if d.month != m:
+                    cells += '<td class="out"></td>'
+                    continue
+                evs = by_day.get(d, [])
+                items = "".join(f'<li><a class="host-{HOSTS[e["host"]]}" href="{e["page"]}" title="{esc(e["title"])}">{esc(e["title"])}</a></li>' for e in evs)
+                cells += (f'<td{" class=\"today\" aria-current=\"date\"" if d == TODAY else ""}><span class="day">{d.day}</span>'
+                          + (f"<ul>{items}</ul>" if evs else "") + "</td>")
+            rows += f"<tr>{cells}</tr>"
+        title = date(y, m, 1).strftime("%B %Y")
+        tables.append(f'<table class="cal-month" data-title="{title}"{"" if (y, m) == start else " hidden"}><caption class="sr-only">{title}</caption>'
+                      '<thead><tr>' + "".join(f'<th scope="col" abbr="{d}">{d[:3]}</th>' for d in
+                                               ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"))
+                      + f"</tr></thead><tbody>{rows}</tbody></table>")
+    return date(*start, 1).strftime("%B %Y"), "".join(tables)
+
+
+def page_events():
+    title, tables = calendar_months()
+    return head("Events | Bay Soundings", "Bay-related events around Tampa Bay, and meetings of the Tampa Bay Regional Planning Council.", "events") + f"""
+<main id="main">
+  <section class="chart-masthead section-masthead" aria-labelledby="ev-h">
+    {masthead_svg("events")}
+    <div class="wrap section-intro">
+      <h1 id="ev-h">Events</h1>
+      <p>Bird walks, cleanups, festivals and talks around Tampa Bay, plus public meetings of the Tampa Bay Regional Planning Council.</p>
+    </div>
+  </section>
+  <section class="wrap block cal" aria-labelledby="cal-h">
+    <div class="block-head">
+      <h2 id="cal-h">Calendar</h2>
+      <div class="cal-nav">
+        <button type="button" class="btn btn-quiet" data-cal="-1">Previous<span class="sr-only"> month</span></button>
+        <p class="cal-title" aria-live="polite">{title}</p>
+        <button type="button" class="btn btn-quiet" data-cal="1">Next<span class="sr-only"> month</span></button>
+      </div>
+    </div>
+    {tables}
+    <p class="cal-key"><span class="host host-bs">Bay Soundings</span> <span class="host host-tbrpc">TBRPC</span></p>
+  </section>
+  <section class="wrap block events-block" aria-labelledby="up-h">
+    <div class="block-head"><h2 id="up-h">Coming up</h2></div>
+    <div class="chips" role="group" aria-label="Filter by host">
+      <button type="button" class="chip" aria-pressed="true" data-topic="">All</button>
+      {"".join(f'<button type="button" class="chip" aria-pressed="false" data-topic="{h}">{h}</button>' for h in HOSTS)}
+    </div>
+    <ol class="event-list" data-filter-list>{"".join(event_item(e, "h3") for e in UPCOMING)}</ol>
+    <p class="empty" hidden>No upcoming events from that host. <button type="button" class="linkish" data-reset>Show all events</button></p>
+    <p class="aside-note">Have an event for the calendar? <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">Send it to the editor</a> with the date, time, place and a link.</p>
+  </section>
+  {subscribe_band()}
+</main>""" + footer()
+
+
+def ics(e):
+    """A one-event calendar file. Lines are CRLF and folded at 75 octets, per RFC 5545."""
+    def text(s):
+        return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+    def fold(line):
+        b, out = line.encode(), []
+        while len(b) > 75:
+            cut = 75 if not out else 74
+            while (b[cut] & 0xC0) == 0x80:  # never split a UTF-8 character
+                cut -= 1
+            out.append(b[:cut].decode())
+            b = b[cut:]
+        return "\r\n ".join(out + [b.decode()])
+
+    end = datetime.fromisoformat(e["end"].replace(" ", "T"))
+    # shortcut: floating local times (no TZID), fine while every event is in Tampa Bay; add a VTIMEZONE if that changes
+    when = ([f"DTSTART;VALUE=DATE:{e['dt']:%Y%m%d}"] if e["all_day"]
+            else [f"DTSTART:{e['dt']:%Y%m%dT%H%M%S}", f"DTEND:{end:%Y%m%dT%H%M%S}"])
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bay Soundings//Events//EN", "BEGIN:VEVENT",
+             f"UID:{e['slug']}-{e['dt']:%Y%m%d}@baysoundings.com", f"DTSTAMP:{datetime.now():%Y%m%dT%H%M%S}", *when,
+             f"SUMMARY:{text(e['title'])}", f"LOCATION:{text(e['address'] or e['venue'] or 'Online')}", f"URL:{e['url']}",
+             "END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(fold(l) for l in lines) + "\r\n"
+
+
+def clean_event_html(s):
+    s = re.sub(r"<(script|style|iframe)\b.*?</\1>", "", s, flags=re.S | re.I)
+    s = re.sub(r"</?(div|span|section)\b[^>]*>", "", s, flags=re.I)
+    s = re.sub(r'\s(?:style|class|id|data-[\w-]+)="[^"]*"', "", s)
+    s = re.sub(r'<a href="[^"]+\.(?:jpe?g|png|webp|gif)"[^>]*>(<img[^>]*>)</a>', r"\1", s, flags=re.I)
+    return re.sub(r"<p>(\s|&nbsp;)*</p>", "", s)
+
+
+def page_event(e):
+    dt = e["dt"]
+    place = ", ".join(x for x in (e["venue"], e["address"]) if x)
+    rows = [("When", f'<time datetime="{dt:%Y-%m-%dT%H:%M}">{dt:%A}, {nice_date(dt)}</time><br>{e["when"]}'),
+            ("Where", (f'{esc(e["venue"])}<br><a href="https://www.google.com/maps/search/?api=1&amp;query={urllib.parse.quote_plus(place)}">{esc(e["address"])}</a>'
+                       if e["address"] else esc(e["venue"] or "Online"))),
+            ("Cost", esc(e["cost"]) if e["cost"] else ""), ("Hosted on", esc(e["host"]))]
+    more = [s for s in UPCOMING if s["host"] == e["host"] and s is not e][:3]
+    return head(f'{e["title"]} | Events | Bay Soundings', e["excerpt"][:160], "events") + f"""
+<main id="main">
+  <article class="story event-page">
+    <header class="story-head wrap-narrow">
+      <p class="label"><a href="events.html">Events</a> {host_tag(e)}</p>
+      <h1>{esc(e["title"])}</h1>
+    </header>
+    <div class="wrap-narrow">
+      <dl class="event-facts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows if v)}</dl>
+      <p class="event-actions">
+        <a class="btn btn-buoy" href="{e["page"][:-5]}.ics" download>Add to calendar</a>
+        {f'<a class="btn btn-quiet" href="{esc(e["website"])}">Event website</a>' if e["website"] else ""}
+        <a class="btn btn-quiet" href="{esc(e["url"])}">View on {"baysoundings.com" if e["host"] == "Bay Soundings" else "tbrpc.org"}</a>
+      </p>
+    </div>
+    <div class="story-body wrap-narrow">{clean_event_html(e["description"])}</div>
+  </article>
+  {f'''<section class="wrap block events-block" aria-labelledby="more-ev">
+    <div class="block-head"><h2 id="more-ev">More from {esc(e["host"])}</h2><a href="events.html">All events</a></div>
+    <ol class="event-list">{"".join(event_item(x) for x in more)}</ol>
+  </section>''' if more else ""}
+</main>""" + footer()
+
+
+# self-check: folded lines stay within 75 octets and a long title survives unfolding
+_probe = ics({**ALL_EVENTS[0], "title": "Ñ" * 120, "address": "a,b;c"})
+assert all(len(l.encode()) <= 75 for l in _probe.split("\r\n")), "ics line too long"
+assert "Ñ" * 120 in _probe.replace("\r\n ", ""), "ics fold broke text"
+assert "a\\,b\\;c" in _probe
 
 
 # --- Pages ---------------------------------------------------------------------
@@ -556,7 +728,7 @@ def page_home():
     for items in by_sec.values():
         used.update(s["id"] for s in items[:3])
     rest = [s for s in STORIES if s["id"] not in used]
-    evs = event_dates()[:3]
+    evs = UPCOMING[:3]
     sec_html = []
     for k, v in SECTIONS.items():
         items = by_sec[k]
@@ -626,19 +798,6 @@ def page_home():
   </section>
   {subscribe_band()}
 </main>""" + footer()
-
-
-def event_item(e, h="h3"):
-    dt = e["dt"]
-    return f"""
-<li class="event">
-  <p class="event-date" aria-hidden="true"><span class="m">{dt:%b}</span><span class="d">{dt.day}</span></p>
-  <div>
-    <{h}><a href="{esc(e["url"])}">{esc(e["title"])}</a></{h}>
-    <p class="meta"><time datetime="{dt:%Y-%m-%dT%H:%M}">{dt:%A}, {nice_date(dt)}, {dt.strftime("%I:%M %p").lstrip("0").lower().replace(":00", "")}</time></p>
-    <p class="meta">{esc(e["venue"])}{", " + esc(e["city"]) if e.get("city") else ""}</p>
-  </div>
-</li>"""
 
 
 def list_item(s, h="h3"):
@@ -815,25 +974,6 @@ def page_accessibility():
                          '<p>The <a href="civil-rights.html">Council&#x27;s non-discrimination policy</a> describes how to file a complaint.</p>')
 
 
-def page_events():
-    evs = event_dates()
-    return head("Events | Bay Soundings", "Bay-related events and activities around Tampa Bay.", "events") + f"""
-<main id="main">
-  <section class="chart-masthead section-masthead" aria-labelledby="ev-h">
-    {masthead_svg("events")}
-    <div class="wrap section-intro">
-      <h1 id="ev-h">Events</h1>
-      <p>Bird walks, cleanups, festivals and talks around Tampa Bay.</p>
-    </div>
-  </section>
-  <section class="wrap block events-block" aria-label="Upcoming events">
-    <ol class="event-list">{"".join(event_item(e, "h2") for e in evs)}</ol>
-    <p class="aside-note">Have an event for the calendar? <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">Send it to the editor</a> with the date, time, place and a link.</p>
-  </section>
-  {subscribe_band()}
-</main>""" + footer()
-
-
 def favicon():
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#28687b"/>'
             '<path d="M8 40c8-6 16-6 24 0s16 6 24 0M8 28c8-6 16-6 24 0s16 6 24 0" fill="none" stroke="#dcecef" stroke-width="4" stroke-linecap="round"/></svg>')
@@ -845,6 +985,9 @@ def main():
         out[f"section-{k}.html"] = page_section(k)
     for s in STORIES:
         out[s["url"]] = page_story(s)
+    for e in ALL_EVENTS:
+        out[e["page"]] = page_event(e)
+        (HERE / (e["page"][:-5] + ".ics")).write_bytes(ics(e).encode())
     for name, doc in out.items():
         (HERE / name).write_text(doc)
     (HERE / "assets" / "favicon.svg").write_text(favicon())

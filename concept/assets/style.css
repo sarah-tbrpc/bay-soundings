@@ -319,3 +319,38 @@ img.is-portrait { object-position: 50% 15%; }
 .invite p { font-size: .9375rem; color: var(--muted); }
 .invite .btn { margin-top: .25rem; background: #fff; }
 .chart path { stroke-linecap: round; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Event hosts: Bay Soundings in buoy magenta, TBRPC in channel teal */
+.host { display: inline-flex; align-items: center; gap: 8px; font: 600 .8125rem/1.2 var(--sans); color: var(--muted); }
+.host::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--buoy); }
+.host-tbrpc::before { background: var(--teal); }
+.event .host { margin-bottom: 4px; }
+
+/* Month calendar */
+.cal-nav { display: flex; align-items: center; gap: 12px; }
+.cal-nav .btn { padding: 8px 16px; border-radius: 8px; }
+.cal-nav .btn:disabled { opacity: .4; cursor: default; }
+.cal-title { font: 600 1.25rem var(--serif); color: var(--channel); min-width: 9em; text-align: center; }
+.cal-month { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.cal-month th { font: 600 .8125rem var(--sans); color: var(--muted); text-align: left; padding: 0 8px 8px; }
+.cal-month td { vertical-align: top; height: 112px; padding: 8px; border: 1px solid var(--rule); }
+.cal-month td.out { background: #f6fafb; }
+.cal-month td.today { box-shadow: inset 0 0 0 2px var(--buoy); }
+.cal-month .day { font: italic 500 1.125rem var(--serif); color: var(--teal); }
+.cal-month ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.cal-month li a { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .8125rem; line-height: 1.3;
+  padding: 2px 6px; border-left: 3px solid var(--buoy); background: #fbf3f8; color: var(--ink); text-decoration: none; border-radius: 0 4px 4px 0; }
+.cal-month li a.host-tbrpc { border-left-color: var(--teal); background: var(--shoal); }
+.cal-month li a:hover { text-decoration: underline; }
+.cal-key { display: flex; gap: 24px; margin-top: 12px; }
+@media (max-width: 800px) { .cal { display: none; } }
+
+/* Event page */
+.event-facts { display: grid; gap: 16px; margin: 0 0 24px; padding: 24px 0; border-block: 1px solid var(--rule); }
+.event-facts div { display: grid; grid-template-columns: 7rem 1fr; gap: 16px; }
+.event-facts dt { font: 600 .875rem var(--sans); color: var(--muted); }
+.event-facts dd { margin: 0; }
+.event-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+.event-page .label { gap: 16px; }

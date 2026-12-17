@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bay Soundings//Events//EN
+BEGIN:VEVENT
+UID:rainwater-harvesting-workshop-2-20261003@baysoundings.com
+DTSTAMP:20261217T173257
+DTSTART:20261003T110000
+DTEND:20261003T120000
+SUMMARY:Rainwater Harvesting Workshop
+LOCATION:5339 County Road 579\, Seffner\, FL\, 33584
+URL:https://baysoundings.com/event/rainwater-harvesting-workshop-2/2026-10-
+ 03/
+END:VEVENT
+END:VCALENDAR
