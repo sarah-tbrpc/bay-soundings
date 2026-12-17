@@ -588,18 +588,27 @@ def footer(updated=None):
 </html>"""
 
 
-def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", eager=False, style=""):
+def url_width(url, full_w):
+    """WordPress names resized copies name-WxH.ext; anything else is the original."""
+    m = re.search(r"-(\d+)x\d+\.\w+$", url)
+    return int(m.group(1)) if m else full_w
+
+
+assert url_width("a/b-300x300.png", 500) == 300 and url_width("a/b.png", 500) == 500
+
+
+def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", eager=False):
     im = story.get("image")
     if not im:
         return f'<div class="img-fallback {cls}" aria-hidden="true">{masthead_svg(story["section"], story["id"], "mini-chart")}</div>'
     src = im.get(size) or im["full"]
     w, h = im.get("width") or 4, im.get("height") or 3
-    srcset = ", ".join(f"{u} {wd}w" for u, wd in ((im.get("medium"), 768), (im.get("large"), 1024), (im.get("full"), w)) if u)
+    srcset = ", ".join(f"{u} {wd}w" for u, wd in {u: url_width(u, w) for u in (im.get("medium"), im.get("large"), im["full"]) if u}.items())
     if h > w:
         cls = f"{cls} is-portrait".strip()
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     return (f'<img class="{cls}" src="{esc(src)}" srcset="{esc(srcset)}" sizes="{sizes}" '
-            f'width="{w}" height="{h}" alt="{esc(im.get("alt") or "")}" {load} decoding="async"{f' style="{style}"' if style else ""}>')
+            f'width="{w}" height="{h}" alt="{esc(im.get("alt") or "")}" {load} decoding="async">')
 
 
 def label(story):
@@ -857,11 +866,11 @@ def tbrpc_band(keys, hid="tb-h"):
 </section>"""
 
 
-def page_simple(slug, title, lede, body, current="", wide=False):
+def page_simple(slug, title, lede, body, current="", wide=False, lede_html=""):
     return head(f"{title} | Bay Soundings", lede, current or slug) + f"""
 <main id="main">
   <article class="story page-{slug}">
-    <header class="story-head {"wrap" if wide else "wrap-narrow"}"><h1>{esc(title)}</h1><p class="story-dek">{esc(lede)}</p></header>
+    <header class="story-head {"wrap" if wide else "wrap-narrow"}"><h1>{esc(title)}</h1><p class="story-dek">{lede_html or esc(lede)}</p></header>
     <div class="story-body {"wrap" if wide else "wrap-narrow"}">{body}</div>
   </article>
 </main>""" + footer()
@@ -881,15 +890,16 @@ def page_about():
 <p>Bay Soundings welcomes news from community organizations working on Tampa Bay, and our <a href="events.html">calendar</a> highlights upcoming bay-related events and activities. Send news to {EDITOR}.</p>
 <h2>Reprinting Stories</h2>
 <p>Bay Soundings stories may be reprinted in other publications free of charge. Reprints must carry this credit: "Reprinted with permission from Bay Soundings." Photos may not be reprinted without express written permission.</p>
-<h2 id="tbrpc">Published by the Tampa Bay Regional Planning Council</h2>
-<p>Bay Soundings is an independent publication of the <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a> that aims for complete and objective reporting on the challenges, programs and successes involving the Tampa Bay estuary, its watershed and the region's natural resources. It replaced the State of Tampa Bay Report, which the Council published each year until 2002.</p>
-<p>The Council's <a href="{TBRPC_LINKS["abcm"][1]}">Agency on Bay and Coastal Management</a> (ABCM) is its natural resources committee: a forum for open discussion of issues facing the Tampa Bay estuary and a voice for the protection, restoration and wise use of the bay. Instituted in 1985, it is recognized for its part in establishing the statewide Surface Water Improvement and Management (SWIM) Program and the National Estuary Programs for Tampa Bay and Sarasota Bay.</p>
+<h2 id="tbrpc">Published by the Tampa Bay Regional Planning Council (TBRPC)</h2>
+<p>Bay Soundings is an independent publication of the <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a> (TBRPC) that aims for complete and objective reporting on the challenges, programs and successes involving the Tampa Bay estuary, its watershed and the region's natural resources. It replaced the State of Tampa Bay Report, which TBRPC published each year until 2002.</p>
+<p>TBRPC's <a href="{TBRPC_LINKS["abcm"][1]}">Agency on Bay and Coastal Management</a> (ABCM) is its natural resources committee: a forum for open discussion of issues facing the Tampa Bay estuary and a voice for the protection, restoration and wise use of the bay. Instituted in 1985, it is recognized for its part in establishing the statewide Surface Water Improvement and Management (SWIM) Program and the National Estuary Programs for Tampa Bay and Sarasota Bay.</p>
 <h2>Get Involved with the Council</h2>
 {tbrpc_links(HOME_TBRPC)}
 <h2>Contact</h2>
-<p>Bay Soundings, c/o Tampa Bay Regional Planning Council<br>4000 Gateway Centre Blvd., Suite 100<br>Pinellas Park, FL 33782</p>
+<p>Bay Soundings, c/o <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a> (TBRPC)<br>4000 Gateway Centre Blvd., Suite 100<br>Pinellas Park, FL 33782</p>
 <p>{ALANA}</p>"""
-    return page_simple("about", "About Bay Soundings", "Tampa Bay's environmental news, from the Tampa Bay Regional Planning Council.", body, "about")
+    return page_simple("about", "About Bay Soundings", "Tampa Bay's environmental news, from the Tampa Bay Regional Planning Council.", body, "about",
+                       lede_html='Tampa Bay&#x27;s environmental news, from the <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a> (TBRPC).')
 
 
 def page_sponsors():
@@ -1048,17 +1058,24 @@ def list_item(s, h="h3"):
 MARGINS = json.loads((CONTENT / "image_margins.json").read_text()) if (CONTENT / "image_margins.json").exists() else {}
 
 
-def hero_trim(im):
-    """Crops the blank bands a graphic was saved with (measured by content/trim_images.py), keeping a little air."""
-    t, b = (max(x - .03, 0) for x in MARGINS.get(im.get("full"), (0, 0)))
-    if t + b < .06 or t + b > .8:
-        return ""
+def trim(tag, im):
+    """Crops the blank margins a graphic was saved with (measured by content/trim_images.py), keeping a little air.
+    The image sits in a box with hidden overflow, sized to its content and shifted so the margins fall outside."""
+    m = MARGINS.get(im.get("full"), ())
+    if len(m) != 4:
+        return tag
+    t, r, b, l = (max(x - .03, 0) for x in m)
+    if (t + b < .06 and l + r < .06) or t + b > .8 or l + r > .8:
+        return tag
     w, h = im.get("width") or 4, im.get("height") or 3
-    return (f"width: 100%; max-width: {w}px; aspect-ratio: {w} / {round(h * (1 - t - b))}; "
-            f"object-fit: cover; object-position: 50% {round(100 * t / (t + b))}%")
+    cw, ch = 1 - l - r, 1 - t - b
+    # percentage margins are of the box width, the image is 1/cw times as wide as the box
+    pos = f"width: {100 / cw:.2f}%; max-width: none; max-height: none; margin: -{100 * t * h / (w * cw):.2f}% 0 0 -{100 * l / cw:.2f}%"
+    return (f'<span class="trim" style="aspect-ratio: {round(w * cw)} / {round(h * ch)}; max-width: {round(w * cw)}px">'
+            + tag.replace("<img ", f'<img style="{pos}" ', 1) + "</span>")
 
 
-assert hero_trim({}) == ""
+assert trim("<img >", {}) == "<img >"
 
 
 def story_aside(s):
@@ -1101,7 +1118,7 @@ def page_story(s):
         </div>
       </div>
     </header>
-    {f'''<figure class="story-hero wrap-narrow">{img(s, "full", sizes="(min-width: 960px) 880px, 100vw", eager=True, style=hero_trim(im))}
+    {f'''<figure class="story-hero wrap-narrow">{trim(img(s, "full", sizes="(min-width: 960px) 880px, 100vw", eager=True), im)}
       {f"<figcaption>{esc(im.get('caption'))}</figcaption>" if im.get("caption") else ""}</figure>''' if im else ""}
     <div class="story-body wrap-narrow">
       {s["body"]}
