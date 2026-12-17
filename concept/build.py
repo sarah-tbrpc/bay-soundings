@@ -120,6 +120,16 @@ def fit_story_img(m):
     return tag
 
 
+def tidy(content):
+    """Accessibility fixes for imported WordPress markup, shared by stories and events."""
+    content = re.sub(r"<a [^>]*>((?:&nbsp;|\s)*)</a>", r"\1", content)  # links around a blank space say nothing to screen readers
+    content = re.sub(r"<iframe(?![^>]*\stitle=)", '<iframe title="Embedded video"', content)
+    # the page title is the h1, so body headings start at h2 and step down one level at a time
+    levels = sorted({int(n) for n in re.findall(r"<h([2-6])\b", content)})
+    remap = {old: new for new, old in enumerate(levels, start=2)}
+    return re.sub(r"<(/?)h([2-6])\b", lambda m: f"<{m.group(1)}h{remap[int(m.group(2))]}", content)
+
+
 def prepare(p):
     name, content = find_byline(p["content"])
     byline = name or p["author"] or "Bay Soundings"
@@ -133,6 +143,7 @@ def prepare(p):
     # in-story photos link to the bare image file with no text; unwrap them
     content = re.sub(r"<a [^>]*href=\"[^\"]+\.(?:jpe?g|png|webp|gif|avif)\"[^>]*>\s*(<img[^>]*>)\s*</a>", r"\1", content, flags=re.I)
     content = re.sub(r"<p>(?:&nbsp;|\s)*</p>", "", content)
+    content = tidy(content)
     # a paragraph that is all bold is a subhead; bold inside a sentence stays inline
     content = re.sub(r"<p>\s*<strong>((?:(?!</strong>|</?p\b).)*)</strong>\s*</p>", r'<p class="subhead">\1</p>', content, flags=re.S)
     content = re.sub(r"<img[^>]*>", fit_story_img, content)
@@ -385,6 +396,24 @@ def masthead_svg(topic, seed=3, cls="chart"):
 NAV = [(k, v["name"]) for k, v in SECTIONS.items()]
 
 
+# Same languages and translation set-up as the TBRPC header (2027-web-update/wordpress/menu.json, build_header.py).
+# Names stay in their own language, so translation must leave them alone (notranslate).
+LANGS = [("en", "English"), ("es", "Español"), ("ht", "Kreyòl Ayisyen"), ("vi", "Tiếng Việt"), ("pt", "Português"), ("zh-CN", "中文")]
+GLOBE = ('<svg class="globe" viewBox="2 2 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">'
+         '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9s1.3-6.5 3.9-9z"/></g></svg>')
+LANG_MENU = ('<li class="lang"><button type="button" class="lang-btn notranslate" translate="no" aria-expanded="false" aria-controls="lang-menu" '
+             f'>{GLOBE}<span class="sr-only">Language: <span class="lang-name">English</span>, </span><span class="lang-code">EN</span></button>'
+             '<ul id="lang-menu" class="lang-menu notranslate" translate="no" hidden>'
+             + "".join(f'<li><a href="#" lang="{c}" data-lang="{c}"{" aria-current=\"true\"" if c == "en" else ""}>{n}</a></li>' for c, n in LANGS)
+             + "</ul></li>")
+# GTranslate's hidden widget does the translating (our menu drives it, as on tbrpc.org); UserWay is TBRPC's accessibility widget account
+THIRD_PARTY = ('<div class="gtranslate_wrapper sr-only"></div>\n'
+               '<script>window.gtranslateSettings = {"default_language": "en", "languages": ' + json.dumps([c for c, _ in LANGS])
+               + ', "wrapper_selector": ".gtranslate_wrapper"};</script>\n'
+               '<script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>\n'
+               '<script src="https://cdn.userway.org/widget.js" data-account="ru1vdn4iqj" defer></script>\n')
+
+
 def head(title, desc, current="", image=None):
     return f"""<!doctype html>
 <html lang="en">
@@ -419,6 +448,7 @@ def head(title, desc, current="", image=None):
         <li><a href="events.html"{" aria-current=\"page\"" if current == "events" else ""}>Events</a></li>
         <li><a href="about.html"{" aria-current=\"page\"" if current == "about" else ""}>About</a></li>
         <li><a href="stories.html"{" aria-current=\"page\"" if current == "stories" else ""}>Search</a></li>
+        {LANG_MENU}
         <li><a class="btn btn-buoy" href="subscribe.html"{" aria-current=\"page\"" if current == "subscribe" else ""}>Subscribe</a></li>
       </ul>
     </nav>
@@ -505,7 +535,7 @@ def footer(updated=None):
   </div>
 </footer>
 <script src="assets/site.js" defer></script>
-</body>
+{THIRD_PARTY}</body>
 </html>"""
 
 
@@ -680,7 +710,7 @@ def clean_event_html(s):
     s = re.sub(r"</?(div|span|section)\b[^>]*>", "", s, flags=re.I)
     s = re.sub(r'\s(?:style|class|id|data-[\w-]+)="[^"]*"', "", s)
     s = re.sub(r'<a href="[^"]+\.(?:jpe?g|png|webp|gif)"[^>]*>(<img[^>]*>)</a>', r"\1", s, flags=re.I)
-    return re.sub(r"<p>(\s|&nbsp;)*</p>", "", s)
+    return tidy(re.sub(r"<p>(\s|&nbsp;)*</p>", "", s))
 
 
 def page_event(e):

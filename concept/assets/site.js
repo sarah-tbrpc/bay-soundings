@@ -49,6 +49,45 @@
     show();
   }
 
+  // Language menu: drives GTranslate's hidden widget, as the tbrpc.org header does.
+  // Order: GTranslate's own function, then its select, then Google's cookie and a reload.
+  const langBtn = $('.lang-btn');
+  const langMenu = $('#lang-menu');
+  if (langBtn && langMenu) {
+    const opts = $$('[data-lang]', langMenu);
+    const show = (c) => {
+      const pick = opts.find((a) => a.dataset.lang === c);
+      if (!pick) return;
+      opts.forEach((a) => a.toggleAttribute('aria-current', a === pick));
+      $('.lang-name', langBtn).textContent = pick.textContent;
+      $('.lang-code', langBtn).textContent = c.slice(0, 2).toUpperCase();
+    };
+    const setMenu = (open) => { langBtn.setAttribute('aria-expanded', String(open)); langMenu.hidden = !open; };
+    const setLang = (c) => {
+      const sel = $('select.gt_selector');
+      if (typeof window.doGTranslate === 'function') window.doGTranslate(`en|${c}`);
+      else if (sel) { sel.value = `en|${c}`; sel.dispatchEvent(new Event('change')); }
+      else {
+        document.cookie = c === 'en' ? 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/' : `googtrans=/en/${c};path=/`;
+        location.reload();
+      }
+    };
+    langBtn.addEventListener('click', () => setMenu(langMenu.hidden));
+    langMenu.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-lang]');
+      if (!a) return;
+      e.preventDefault();
+      show(a.dataset.lang);
+      setMenu(false);
+      langBtn.focus();
+      setLang(a.dataset.lang);
+    });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.lang')) setMenu(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !langMenu.hidden) { setMenu(false); langBtn.focus(); } });
+    const saved = document.cookie.match(/(?:^|; )googtrans=\/en\/([^;]+)/);
+    if (saved) show(decodeURIComponent(saved[1]));
+  }
+
   // All-stories search
   const searchList = $('[data-search-list]');
   if (searchList) {
