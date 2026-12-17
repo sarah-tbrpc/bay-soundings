@@ -536,12 +536,12 @@ def card(story, size="medium", dek=True, h="h3", sizes="(min-width: 900px) 33vw,
   {label(story)}
   <{h} class="card-title"><a href="{story["url"]}">{esc(story["title"])}</a></{h}>
   {f'<p class="card-dek">{esc(story["dek"])}</p>' if dek else ""}
-  <p class="meta"><time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time> <span>By {esc(story["byline"])}</span></p>
+  <p class="meta"><time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p>
 </article>"""
 
 
 def headline_item(story):
-    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta"><time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time>{f' <span>By {esc(story["byline"])}</span>' if story["byline"] else ""}</p></li>"""
+    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta"><time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p></li>"""
 
 
 TODAY = date.today()
@@ -957,7 +957,7 @@ def list_item(s, h="h3"):
     {label(s)}
     <{h}><a href="{s["url"]}">{esc(s["title"])}</a></{h}>
     <p class="card-dek">{esc(s["dek"])}</p>
-    <p class="meta"><time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time> <span>By {esc(s["byline"])}</span></p>
+    <p class="meta"><time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time></p>
   </div>
 </li>"""
 
