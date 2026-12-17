@@ -766,10 +766,12 @@ def tbrpc_band(keys, hid="tb-h"):
 <section class="tb-band" aria-labelledby="{hid}">
   <div class="wrap tb-grid">
     <div class="tb-intro">
-      <a href="https://tbrpc.org/"><img src="assets/tbrpc-logo.png" width="240" height="42" alt="Tampa Bay Regional Planning Council"></a>
-      <h2 id="{hid}">Get involved with the Council</h2>
-      <p>Bay Soundings is published by the Tampa Bay Regional Planning Council. Its committees, campaigns and events are open to residents. <a href="about.html#tbrpc">How Bay Soundings and the Council fit together</a></p>
-      {nxt}
+      <a class="tb-logo" href="https://tbrpc.org/"><img src="assets/tbrpc-logo.png" width="320" height="56" alt="Tampa Bay Regional Planning Council"></a>
+      <div class="tb-text">
+        <h2 id="{hid}">Get involved with the Council</h2>
+        <p>Bay Soundings is published by the Tampa Bay Regional Planning Council. Its committees, campaigns and events are open to residents. <a href="about.html#tbrpc">How Bay Soundings and the Council fit together</a></p>
+        {nxt}
+      </div>
     </div>
     {tbrpc_links(keys)}
   </div>
