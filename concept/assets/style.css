@@ -511,3 +511,5 @@ img.is-portrait { object-position: 50% 15%; }
 .cal-sub-only { color: var(--muted); }
 .cal-sub .form-status:empty { display: none; }
 @media (max-width: 800px) { .cal-sub-panel { left: 0; right: auto; } }  /* the button wraps under the heading here */
+.trim-panel { display: flex; justify-content: center; padding: 40px 24px; background: var(--shoal); border-radius: 12px; }
+.trim-panel .trim { width: 100%; border-radius: 0; }

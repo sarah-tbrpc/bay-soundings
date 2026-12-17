@@ -1105,8 +1105,10 @@ def trim(tag, im):
     cw, ch = 1 - l - r, 1 - t - b
     # percentage margins are of the box width, the image is 1/cw times as wide as the box
     pos = f"width: {100 / cw:.2f}%; max-width: none; max-height: none; margin: -{100 * t * h / (w * cw):.2f}% 0 0 -{100 * l / cw:.2f}%"
-    return (f'<span class="trim" style="aspect-ratio: {round(w * cw)} / {round(h * ch)}; max-width: {round(w * cw)}px">'
-            + tag.replace("<img ", f'<img style="{pos}" ', 1) + "</span>")
+    box = (f'<span class="trim" style="aspect-ratio: {round(w * cw)} / {round(h * ch)}; max-width: {round(w * cw)}px">'
+           + tag.replace("<img ", f'<img style="{pos}" ', 1) + "</span>")
+    # a small graphic would leave the column half empty, so it sits centered on a tinted panel
+    return f'<span class="trim-panel">{box}</span>' if w * cw < 560 else box
 
 
 assert trim("<img >", {}) == "<img >"
