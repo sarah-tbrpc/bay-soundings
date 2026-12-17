@@ -588,7 +588,7 @@ def footer(updated=None):
 </html>"""
 
 
-def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", eager=False):
+def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", eager=False, style=""):
     im = story.get("image")
     if not im:
         return f'<div class="img-fallback {cls}" aria-hidden="true">{masthead_svg(story["section"], story["id"], "mini-chart")}</div>'
@@ -599,7 +599,7 @@ def img(story, size="medium", cls="", sizes="(min-width: 900px) 33vw, 100vw", ea
         cls = f"{cls} is-portrait".strip()
     load = 'fetchpriority="high"' if eager else 'loading="lazy"'
     return (f'<img class="{cls}" src="{esc(src)}" srcset="{esc(srcset)}" sizes="{sizes}" '
-            f'width="{w}" height="{h}" alt="{esc(im.get("alt") or "")}" {load} decoding="async">')
+            f'width="{w}" height="{h}" alt="{esc(im.get("alt") or "")}" {load} decoding="async"{f' style="{style}"' if style else ""}>')
 
 
 def label(story):
@@ -1045,6 +1045,22 @@ def list_item(s, h="h3"):
 </li>"""
 
 
+MARGINS = json.loads((CONTENT / "image_margins.json").read_text()) if (CONTENT / "image_margins.json").exists() else {}
+
+
+def hero_trim(im):
+    """Crops the blank bands a graphic was saved with (measured by content/trim_images.py), keeping a little air."""
+    t, b = (max(x - .03, 0) for x in MARGINS.get(im.get("full"), (0, 0)))
+    if t + b < .06 or t + b > .8:
+        return ""
+    w, h = im.get("width") or 4, im.get("height") or 3
+    return (f"width: 100%; max-width: {w}px; aspect-ratio: {w} / {round(h * (1 - t - b))}; "
+            f"object-fit: cover; object-position: 50% {round(100 * t / (t + b))}%")
+
+
+assert hero_trim({}) == ""
+
+
 def story_aside(s):
     """Beside the story text: its topic, the latest stories, the next event and a subscribe prompt."""
     k, v = s["section"], SECTIONS[s["section"]]
@@ -1085,7 +1101,7 @@ def page_story(s):
         </div>
       </div>
     </header>
-    {f'''<figure class="story-hero wrap-narrow">{img(s, "full", sizes="(min-width: 960px) 880px, 100vw", eager=True)}
+    {f'''<figure class="story-hero wrap-narrow">{img(s, "full", sizes="(min-width: 960px) 880px, 100vw", eager=True, style=hero_trim(im))}
       {f"<figcaption>{esc(im.get('caption'))}</figcaption>" if im.get("caption") else ""}</figure>''' if im else ""}
     <div class="story-body wrap-narrow">
       {s["body"]}
