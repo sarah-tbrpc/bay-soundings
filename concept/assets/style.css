@@ -185,7 +185,7 @@ img.is-portrait { object-position: 50% 15%; }
 .story-body { font-family: var(--serif); font-size: 1.25rem; line-height: 1.65; padding-top: 2.25rem; }
 .story-body > * + * { margin-top: 1.25em; }
 .story-body h2, .story-body h3 { margin-top: 2em; font-size: 1.6rem; }
-.story-body p strong:only-child { font-family: var(--serif); font-size: 1.45rem; color: var(--channel); font-weight: 600; display: block; margin-top: .75em; line-height: 1.25; }
+.story-body p.subhead { font-family: var(--serif); font-size: 1.45rem; color: var(--channel); font-weight: 600; margin-top: 1.5em; line-height: 1.25; }
 .story-body figure { margin: 2rem 0; }
 .story-body figure img, .story-body p > img:only-child { width: 100%; height: auto; }
 .story-body img.is-portrait { width: auto; max-width: 100%; max-height: 80vh; margin-inline: auto; }

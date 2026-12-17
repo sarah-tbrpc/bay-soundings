@@ -133,6 +133,8 @@ def prepare(p):
     # in-story photos link to the bare image file with no text; unwrap them
     content = re.sub(r"<a [^>]*href=\"[^\"]+\.(?:jpe?g|png|webp|gif|avif)\"[^>]*>\s*(<img[^>]*>)\s*</a>", r"\1", content, flags=re.I)
     content = re.sub(r"<p>(?:&nbsp;|\s)*</p>", "", content)
+    # a paragraph that is all bold is a subhead; bold inside a sentence stays inline
+    content = re.sub(r"<p>\s*<strong>((?:(?!</strong>|</?p\b).)*)</strong>\s*</p>", r'<p class="subhead">\1</p>', content, flags=re.S)
     content = re.sub(r"<img[^>]*>", fit_story_img, content)
     content = re.sub(r"(<figure[^>]*?)\sstyle=\"[^\"]*\"", r"\1", content)
     dek = p["excerpt"].replace("\xa0", " ")
@@ -1046,7 +1048,7 @@ def page_stories():
     <h1 id="search-h">All stories</h1>
     <form class="search-form" role="search" onsubmit="return false">
       <label for="q">Search stories</label>
-      <input id="q" type="search" placeholder="Try PFAS, oysters or Crescent Lake" autocomplete="off">
+      <input id="q" type="search" placeholder="Try PFAS, drought or Crescent Lake" autocomplete="off">
       <label for="sec">Topic</label>
       <select id="sec">
         <option value="">All topics</option>
