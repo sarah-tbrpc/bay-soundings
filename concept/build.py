@@ -123,6 +123,7 @@ def fit_story_img(m):
 def tidy(content):
     """Accessibility fixes for imported WordPress markup, shared by stories and events."""
     content = re.sub(r"<a [^>]*>((?:&nbsp;|\s)*)</a>", r"\1", content)  # links around a blank space say nothing to screen readers
+    content = re.sub(r'href="((?:www\.)?[\w-]+\.(?:org|com|gov|net|edu|us)\b[^"]*)"', r'href="https://\1"', content, flags=re.I)  # links typed without https://
     content = re.sub(r"<iframe(?![^>]*\stitle=)", '<iframe title="Embedded video"', content)
     # the page title is the h1, so body headings start at h2 and step down one level at a time
     levels = sorted({int(n) for n in re.findall(r"<h([2-6])\b", content)})
@@ -778,7 +779,7 @@ def page_event(e):
       <dl class="event-facts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows if v)}</dl>
       <p class="event-actions">
         <a class="btn btn-buoy" href="{e["page"][:-5]}.ics" download>Add to Calendar</a>
-        {f'<a class="btn btn-quiet" href="{esc(e["website"])}">Event Website</a>' if e["website"] else ""}
+        {f'<a class="btn btn-quiet" href="{esc(e["website"] if "://" in e["website"] else "https://" + e["website"])}">Event Website</a>' if e["website"] else ""}
         <a class="btn btn-quiet" href="{esc(e["url"])}">View on {"baysoundings.com" if e["host"] == "Bay Soundings" else "tbrpc.org"}</a>
       </p>
     </div>
