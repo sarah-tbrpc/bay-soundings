@@ -3,18 +3,17 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // Mobile menu
-  const toggle = $('.menu-toggle');
-  const nav = $('#site-nav');
-  if (toggle && nav) {
-    const setNav = (open) => { toggle.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); };
-    toggle.addEventListener('click', () => setNav(toggle.getAttribute('aria-expanded') !== 'true'));
-    // the panel lies over the page, so a tap outside it or Escape closes it
-    document.addEventListener('click', (e) => { if (!e.target.closest('.site-header')) setNav(false); });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && nav.classList.contains('open') && $('#lang-menu')?.hidden !== false) { setNav(false); toggle.focus(); }
-    });
-  }
+  // Header: the Menu panel and the dropdowns, one open at a time, as on tbrpc.org.
+  // They lie over the page, so a click outside or Escape closes them.
+  const toggles = $$('.site-header button[aria-controls]');
+  const setOpen = (b, open) => { b.setAttribute('aria-expanded', String(open)); $(`#${b.getAttribute('aria-controls')}`).hidden = !open; };
+  const closeAll = (keep) => toggles.forEach((b) => { if (b !== keep) setOpen(b, false); });
+  toggles.forEach((b) => b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; closeAll(b); setOpen(b, open); }));
+  document.addEventListener('click', (e) => { if (!e.target.closest('.dd, .mega, .menu-btn')) closeAll(); });
+  document.addEventListener('keydown', (e) => {
+    const open = toggles.find((b) => b.getAttribute('aria-expanded') === 'true');
+    if (e.key === 'Escape' && open) { setOpen(open, false); open.focus(); }
+  });
 
   // Section page topic chips
   const chips = $$('.chip');
@@ -64,7 +63,6 @@
       $('.lang-name', langBtn).textContent = pick.textContent;
       $('.lang-code', langBtn).textContent = c.slice(0, 2).toUpperCase();
     };
-    const setMenu = (open) => { langBtn.setAttribute('aria-expanded', String(open)); langMenu.hidden = !open; };
     const setLang = (c) => {
       const sel = $('select.gt_selector');
       if (typeof window.doGTranslate === 'function') window.doGTranslate(`en|${c}`);
@@ -74,18 +72,15 @@
         location.reload();
       }
     };
-    langBtn.addEventListener('click', () => setMenu(langMenu.hidden));
     langMenu.addEventListener('click', (e) => {
       const a = e.target.closest('[data-lang]');
       if (!a) return;
       e.preventDefault();
       show(a.dataset.lang);
-      setMenu(false);
+      closeAll();
       langBtn.focus();
       setLang(a.dataset.lang);
     });
-    document.addEventListener('click', (e) => { if (!e.target.closest('.lang')) setMenu(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !langMenu.hidden) { setMenu(false); langBtn.focus(); } });
     const saved = document.cookie.match(/(?:^|; )googtrans=\/en\/([^;]+)/);
     if (saved) show(decodeURIComponent(saved[1]));
   }

@@ -22,20 +22,45 @@
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="index.html"><img src="assets/bay-soundings-logo.png" width="230" height="60" alt="Bay Soundings, Tampa Bay's environmental news"></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="Main">
-      <ul class="nav-sections">
-        <li><a href="section-water.html">Water</a></li><li><a href="section-wildlife.html">Wildlife</a></li><li><a href="section-habitat.html">Habitat</a></li><li><a href="section-climate.html">Climate</a></li><li><a href="section-people.html">People</a></li><li><a href="section-explore.html">Explore</a></li>
-      </ul>
-      <ul class="nav-utility">
-        <li><a href="events.html" aria-current="page">Events</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="stories.html">Search</a></li>
-        <li class="lang"><button type="button" class="lang-btn notranslate" translate="no" aria-expanded="false" aria-controls="lang-menu" ><svg class="globe" viewBox="2 2 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9s1.3-6.5 3.9-9z"/></g></svg><span class="sr-only">Language: <span class="lang-name">English</span>, </span><span class="lang-code">EN</span></button><ul id="lang-menu" class="lang-menu notranslate" translate="no" hidden><li><a href="#" lang="en" data-lang="en" aria-current="true">English</a></li><li><a href="#" lang="es" data-lang="es">Español</a></li><li><a href="#" lang="ht" data-lang="ht">Kreyòl Ayisyen</a></li><li><a href="#" lang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="#" lang="pt" data-lang="pt">Português</a></li><li><a href="#" lang="zh-CN" data-lang="zh-CN">中文</a></li></ul></li>
-        <li><a class="btn btn-buoy" href="subscribe.html">Subscribe</a></li>
-      </ul>
+    <div class="bar-left">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mega">Menu <span class="plus" aria-hidden="true"></span></button>
+      <form class="hsearch" role="search" action="stories.html" aria-label="Site">
+        <label class="sr-only" for="hq">Search stories</label>
+        <input id="hq" name="q" type="search" placeholder="Search">
+        <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </form>
+    </div>
+    <nav class="quick" aria-label="Quick links">
+      <div class="dd dd-nav"><button type="button" aria-expanded="false" aria-controls="drop-topics">Topics <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="drop" id="drop-topics" hidden><ul><li><a href="section-water.html">Water</a></li><li><a href="section-wildlife.html">Wildlife</a></li><li><a href="section-habitat.html">Habitat</a></li><li><a href="section-climate.html">Climate</a></li><li><a href="section-people.html">People</a></li><li><a href="section-explore.html">Explore</a></li><li><a href="stories.html">All Stories</a></li></ul></div></div>
+      <div class="dd dd-nav"><button type="button" aria-expanded="false" aria-controls="drop-resources">Resources <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="drop" id="drop-resources" hidden><ul><li><a href="events.html" aria-current="page">Events Calendar</a></li><li><a href="about.html">About Bay Soundings</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="archive.html">Print Archive</a></li><li><a href="sponsors.html">Our Sponsors</a></li><li><a href="subscribe.html">Subscribe</a></li></ul></div></div>
+      <div class="dd lang"><button type="button" class="lang-btn notranslate" translate="no" aria-expanded="false" aria-controls="drop-lang"><svg class="globe" viewBox="2 2 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9s1.3-6.5 3.9-9z"/></g></svg><span class="sr-only">Language: <span class="lang-name">English</span>, </span><span class="lang-code">EN</span></button>
+        <div class="drop notranslate" id="drop-lang" translate="no" hidden><p class="m-label">Language</p><ul id="lang-menu"><li><a href="#" lang="en" data-lang="en" aria-current="true">English</a></li><li><a href="#" lang="es" data-lang="es">Español</a></li><li><a href="#" lang="ht" data-lang="ht">Kreyòl Ayisyen</a></li><li><a href="#" lang="vi" data-lang="vi">Tiếng Việt</a></li><li><a href="#" lang="pt" data-lang="pt">Português</a></li><li><a href="#" lang="zh-CN" data-lang="zh-CN">中文</a></li></ul></div></div>
+      <a class="btn btn-buoy quick-sub" href="subscribe.html">Subscribe</a>
     </nav>
   </div>
+  <nav class="mega" id="mega" aria-label="Menu" hidden>
+    <div class="wrap mega-grid">
+      <div class="mega-col"><ul class="mega-links"><li><a href="index.html">Home</a></li><li><a href="stories.html">All Stories</a></li><li><a href="events.html" aria-current="page">Events</a></li></ul><ul class="mega-links"><li><a href="section-water.html">Water</a></li><li><a href="section-wildlife.html">Wildlife</a></li><li><a href="section-habitat.html">Habitat</a></li><li><a href="section-climate.html">Climate</a></li><li><a href="section-people.html">People</a></li><li><a href="section-explore.html">Explore</a></li></ul><ul class="mega-links"><li><a href="about.html">About Bay Soundings</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="archive.html">Print Archive</a></li><li><a href="sponsors.html">Our Sponsors</a></li><li><a href="subscribe.html">Subscribe</a></li></ul></div>
+      <div class="mega-feed">
+        <div class="mega-mission">
+          <div><p class="m-label">About Bay Soundings</p>
+            <p class="m-text">News and issues affecting Tampa Bay, Florida's largest open-water estuary, and the people, places and creatures that make it so compelling.</p>
+            <a class="m-more" href="about.html">Who We Are <span aria-hidden="true">&rarr;</span></a></div>
+          <a class="m-logo" href="about.html#tbrpc"><span>A publication of</span><img src="assets/tbrpc-logo.png" width="600" height="105" alt="Tampa Bay Regional Planning Council" loading="lazy"></a>
+        </div>
+        <div class="mega-row">
+          <div><p class="m-label">Latest Stories</p><ul class="m-list"><li><a class="m-thumb" href="story-even-uf-scientists-wonder-why-were-seeing-more-acorns-than-usual.html" tabindex="-1" aria-hidden="true"><img class="" src="https://baysoundings.com/wp-content/uploads/2026/12/mast-year-acorns-UFiFAS-300x220.jpg" srcset="https://baysoundings.com/wp-content/uploads/2026/12/mast-year-acorns-UFiFAS-300x220.jpg 768w, https://baysoundings.com/wp-content/uploads/2026/12/mast-year-acorns-UFiFAS.jpg 1024w, https://baysoundings.com/wp-content/uploads/2026/12/mast-year-acorns-UFiFAS.jpg 646w" sizes="160px" width="646" height="473" alt="" loading="lazy" decoding="async"></a>
+          <div><p class="m-sec">Habitat</p><a class="m-title" href="story-even-uf-scientists-wonder-why-were-seeing-more-acorns-than-usual.html">Even UF scientists wonder why we’re seeing more acorns than usual</a>
+          <p class="m-meta">December 10, 2026</p></div></li><li><a class="m-thumb" href="story-the-geography-of-hope-floridas-nature-coast-and-a-chance-to-get-it-right.html" tabindex="-1" aria-hidden="true"><img class="" src="https://baysoundings.com/wp-content/uploads/2026/12/613131927_122096592075212445_8552676556893685701_n-768x578.jpg" srcset="https://baysoundings.com/wp-content/uploads/2026/12/613131927_122096592075212445_8552676556893685701_n-768x578.jpg 768w, https://baysoundings.com/wp-content/uploads/2026/12/613131927_122096592075212445_8552676556893685701_n-1024x771.jpg 1024w, https://baysoundings.com/wp-content/uploads/2026/12/613131927_122096592075212445_8552676556893685701_n.jpg 2048w" sizes="160px" width="2048" height="1541" alt="" loading="lazy" decoding="async"></a>
+          <div><p class="m-sec">Climate</p><a class="m-title" href="story-the-geography-of-hope-floridas-nature-coast-and-a-chance-to-get-it-right.html">The geography of hope — Florida’s Nature Coast and a chance to get it right</a>
+          <p class="m-meta">December 6, 2026</p></div></li></ul><a class="m-more" href="stories.html">All Stories <span aria-hidden="true">&rarr;</span></a></div>
+          <div><p class="m-label">Upcoming Events</p><ul class="m-list"><li><p class="m-date" aria-hidden="true"><span>Jan</span>2</p>
+          <div><a class="m-title" href="event-audubon-guided-bird-walk-3-20270102.html">Audubon Guided Bird Walk</a><p class="m-meta">Saturday, January 2, 2027 &middot; Bay Soundings</p></div></li><li><p class="m-date" aria-hidden="true"><span>Jan</span>5</p>
+          <div><a class="m-title" href="event-tampa-bay-sustainability-and-resiliency-network-meeting-20270105.html">Tampa Bay Sustainability and Resiliency Network Meeting</a><p class="m-meta">Tuesday, January 5, 2027 &middot; TBRPC</p></div></li></ul><a class="m-more" href="events.html">Full Calendar <span aria-hidden="true">&rarr;</span></a></div>
+        </div>
+      </div>
+    </div>
+  </nav>
 </header>
 
 <main id="main">
@@ -47,7 +72,7 @@
     <div class="wrap-narrow">
       <dl class="event-facts"><div><dt>When</dt><dd><time datetime="2026-12-05T08:00">Saturday, December 5, 2026</time><br>8 am to 10 am</dd></div><div><dt>Where</dt><dd>Moccasin Lake Environmental Education Center<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Moccasin+Lake+Environmental+Education+Center%2C+2750+Park+Trail+Lane%2C+Clearwater%2C+FL">2750 Park Trail Lane, Clearwater, FL</a></dd></div><div><dt>Cost</dt><dd>Free</dd></div><div><dt>Hosted on</dt><dd>Bay Soundings</dd></div></dl>
       <p class="event-actions">
-        <a class="btn btn-buoy" href="event-audubon-guided-bird-walk-3-20261205.ics" download>Add to calendar</a>
+        <a class="btn btn-buoy" href="event-audubon-guided-bird-walk-3-20261205.ics" download>Add to Calendar</a>
         
         <a class="btn btn-quiet" href="https://baysoundings.com/event/audubon-guided-bird-walk-3/2026-12-05/">View on baysoundings.com</a>
       </p>
@@ -59,7 +84,7 @@
 <p><strong>&gt;&gt;&gt; <a href="https://www.meetup.com/moccasin-lake-environmental-education-center/events/" target="_blank" rel="noopener">REGISTER HERE</a> &lt;&lt;&lt;</strong></p></div>
   </article>
   <section class="wrap block events-block" aria-labelledby="more-ev">
-    <div class="block-head"><h2 id="more-ev">More from Bay Soundings</h2><a href="events.html">All events</a></div>
+    <div class="block-head"><h2 id="more-ev">More Events from Bay Soundings</h2><a href="events.html">All Events</a></div>
     <ol class="event-list">
 <li class="event" data-topics="Bay Soundings">
   <p class="event-date" aria-hidden="true"><span class="m">Jan</span><span class="d">2</span></p>
@@ -104,7 +129,7 @@
         <div class="ft-socials"><a href="https://www.facebook.com/BaySoundings/" aria-label="Facebook"><svg viewBox="0.1 1.15 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8h3.3z"/></svg></a><a href="https://www.instagram.com/baysoundings" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r="1.15" fill="currentColor" stroke="none"/></svg></a><a href="https://www.linkedin.com/company/bay-soundings" aria-label="LinkedIn"><svg viewBox="0.15 0.25 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 8.5H3.6V21h2.9V8.5zM5 3.5a1.7 1.7 0 100 3.4 1.7 1.7 0 000-3.4zM21 13.3c0-3.3-1.8-5-4.3-5-1.9 0-2.8 1-3.3 1.8V8.5H10.5V21h2.9v-6.2c0-1.6.3-3.2 2.3-3.2s2.3 1.9 2.3 3.3V21H21v-7.7z"/></svg></a><a href="https://x.com/Bay_Soundings" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a></div>
         <p class="ft-pub">A publication of</p>
         <a class="ft-tbrpc" href="https://tbrpc.org/"><img src="assets/tbrpc-logo.png" width="600" height="105" alt="Tampa Bay Regional Planning Council" loading="lazy"></a>
-        <ul><li><a href="#subscribe">Get new stories by email</a></li></ul>
+        <ul><li><a href="subscribe.html">Subscribe to the Newsletter</a></li></ul>
       </div>
     </div>
     <div class="ft-bottom">

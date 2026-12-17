@@ -41,7 +41,7 @@ SECTIONS = {
     },
     "climate": {
         "name": "Climate",
-        "blurb": "Drought, flooding, heat and storms, and how the region is getting ready for what comes next.",
+        "blurb": "Drought, flooding, heat and storms, and how the region is preparing for them.",
         "cats": ["Climate Change"],
     },
     "people": {
@@ -401,11 +401,54 @@ NAV = [(k, v["name"]) for k, v in SECTIONS.items()]
 LANGS = [("en", "English"), ("es", "Español"), ("ht", "Kreyòl Ayisyen"), ("vi", "Tiếng Việt"), ("pt", "Português"), ("zh-CN", "中文")]
 GLOBE = ('<svg class="globe" viewBox="2 2 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">'
          '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9s1.3-6.5 3.9-9z"/></g></svg>')
-LANG_MENU = ('<li class="lang"><button type="button" class="lang-btn notranslate" translate="no" aria-expanded="false" aria-controls="lang-menu" '
-             f'>{GLOBE}<span class="sr-only">Language: <span class="lang-name">English</span>, </span><span class="lang-code">EN</span></button>'
-             '<ul id="lang-menu" class="lang-menu notranslate" translate="no" hidden>'
-             + "".join(f'<li><a href="#" lang="{c}" data-lang="{c}"{" aria-current=\"true\"" if c == "en" else ""}>{n}</a></li>' for c, n in LANGS)
-             + "</ul></li>")
+LANG_ITEMS = "".join(f'<li><a href="#" lang="{c}" data-lang="{c}"{" aria-current=\"true\"" if c == "en" else ""}>{n}</a></li>' for c, n in LANGS)
+CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+LOUPE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/>'
+         '<path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>')
+ARROW = '<span aria-hidden="true">&rarr;</span>'
+RESOURCES = [("events", "Events Calendar", "events.html"), ("about", "About Bay Soundings", "about.html"), ("glossary", "Glossary", "glossary.html"),
+             ("archive", "Print Archive", "archive.html"), ("sponsors", "Our Sponsors", "sponsors.html"), ("subscribe", "Subscribe", "subscribe.html")]
+
+
+def nav_link(key, text, href, current):
+    return f'<li><a href="{href}"{" aria-current=\"page\"" if key == current else ""}>{esc(text)}</a></li>'
+
+
+def mega(current):
+    """The Menu panel, laid out like tbrpc.org's: page list on the left, what's new on the right."""
+    groups = [[("home", "Home", "index.html"), ("stories", "All Stories", "stories.html"), ("events", "Events", "events.html")],
+              [(k, n, f"section-{k}.html") for k, n in NAV], RESOURCES[1:]]
+    links = "".join('<ul class="mega-links">' + "".join(nav_link(*g, current) for g in grp) + "</ul>" for grp in groups)
+    stories = [x for x in STORIES if x.get("image")][:2]
+    news = "".join(f'''<li><a class="m-thumb" href="{x["url"]}" tabindex="-1" aria-hidden="true">{img(x, "medium", sizes="160px")}</a>
+          <div><p class="m-sec">{SECTIONS[x["section"]]["name"]}</p><a class="m-title" href="{x["url"]}">{esc(x["title"])}</a>
+          <p class="m-meta">{nice_date(x["dt"])}</p></div></li>''' for x in stories)
+    evs = "".join(f'''<li><p class="m-date" aria-hidden="true"><span>{e["dt"]:%b}</span>{e["dt"].day}</p>
+          <div><a class="m-title" href="{e["page"]}">{esc(e["title"])}</a><p class="m-meta">{e["dt"]:%A}, {nice_date(e["dt"])} &middot; {esc(e["host"])}</p></div></li>''' for e in UPCOMING[:2])
+    return f'''<nav class="mega" id="mega" aria-label="Menu" hidden>
+    <div class="wrap mega-grid">
+      <div class="mega-col">{links}</div>
+      <div class="mega-feed">
+        <div class="mega-mission">
+          <div><p class="m-label">About Bay Soundings</p>
+            <p class="m-text">News and issues affecting Tampa Bay, Florida's largest open-water estuary, and the people, places and creatures that make it so compelling.</p>
+            <a class="m-more" href="about.html">Who We Are {ARROW}</a></div>
+          <a class="m-logo" href="about.html#tbrpc"><span>A publication of</span><img src="assets/tbrpc-logo.png" width="600" height="105" alt="Tampa Bay Regional Planning Council" loading="lazy"></a>
+        </div>
+        <div class="mega-row">
+          <div><p class="m-label">Latest Stories</p><ul class="m-list">{news}</ul><a class="m-more" href="stories.html">All Stories {ARROW}</a></div>
+          <div><p class="m-label">Upcoming Events</p><ul class="m-list">{evs}</ul><a class="m-more" href="events.html">Full Calendar {ARROW}</a></div>
+        </div>
+      </div>
+    </div>
+  </nav>'''
+
+
+def drop(key, label, items, current):
+    return (f'<div class="dd dd-nav"><button type="button" aria-expanded="false" aria-controls="drop-{key}">{label} {CHEV}</button>'
+            f'<div class="drop" id="drop-{key}" hidden><ul>{"".join(nav_link(*i, current) for i in items)}</ul></div></div>')
+
+
 # GTranslate's hidden widget does the translating (our menu drives it, as on tbrpc.org); UserWay is TBRPC's accessibility widget account
 THIRD_PARTY = ('<div class="gtranslate_wrapper sr-only"></div>\n'
                '<script>window.gtranslateSettings = {"default_language": "en", "languages": ' + json.dumps([c for c, _ in LANGS])
@@ -439,20 +482,23 @@ def head(title, desc, current="", image=None):
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="index.html"><img src="assets/bay-soundings-logo.png" width="230" height="60" alt="Bay Soundings, Tampa Bay's environmental news"></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="Main">
-      <ul class="nav-sections">
-        {"".join(f'<li><a href="section-{k}.html"{" aria-current=\"page\"" if current == k else ""}>{esc(n)}</a></li>' for k, n in NAV)}
-      </ul>
-      <ul class="nav-utility">
-        <li><a href="events.html"{" aria-current=\"page\"" if current == "events" else ""}>Events</a></li>
-        <li><a href="about.html"{" aria-current=\"page\"" if current == "about" else ""}>About</a></li>
-        <li><a href="stories.html"{" aria-current=\"page\"" if current == "stories" else ""}>Search</a></li>
-        {LANG_MENU}
-        <li><a class="btn btn-buoy" href="subscribe.html"{" aria-current=\"page\"" if current == "subscribe" else ""}>Subscribe</a></li>
-      </ul>
+    <div class="bar-left">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mega">Menu <span class="plus" aria-hidden="true"></span></button>
+      <form class="hsearch" role="search" action="stories.html" aria-label="Site">
+        <label class="sr-only" for="hq">Search stories</label>
+        <input id="hq" name="q" type="search" placeholder="Search">
+        <button type="submit" aria-label="Search">{LOUPE}</button>
+      </form>
+    </div>
+    <nav class="quick" aria-label="Quick links">
+      {drop("topics", "Topics", [(k, n, f"section-{k}.html") for k, n in NAV] + [("stories", "All Stories", "stories.html")], current)}
+      {drop("resources", "Resources", RESOURCES, current)}
+      <div class="dd lang"><button type="button" class="lang-btn notranslate" translate="no" aria-expanded="false" aria-controls="drop-lang">{GLOBE}<span class="sr-only">Language: <span class="lang-name">English</span>, </span><span class="lang-code">EN</span></button>
+        <div class="drop notranslate" id="drop-lang" translate="no" hidden><p class="m-label">Language</p><ul id="lang-menu">{LANG_ITEMS}</ul></div></div>
+      <a class="btn btn-buoy quick-sub" href="subscribe.html"{" aria-current=\"page\"" if current == "subscribe" else ""}>Subscribe</a>
     </nav>
   </div>
+  {mega(current)}
 </header>
 """
 
@@ -462,7 +508,7 @@ def subscribe_band():
 <section class="subscribe" id="subscribe" aria-labelledby="subscribe-h">
   <div class="wrap subscribe-inner">
     <div>
-      <h2 id="subscribe-h">Get new stories by email</h2>
+      <h2 id="subscribe-h">Subscribe to Bay Soundings</h2>
       <p>New stories are published weekly. Subscribers get a monthly newsletter with links to the latest.</p>
     </div>
     <form class="subscribe-form" novalidate>
@@ -516,7 +562,7 @@ def footer(updated=None):
         <div class="ft-socials">{"".join(f'<a href="{u}" aria-label="{n}">{ICONS[n]}</a>' for n, u in SOCIALS)}</div>
         <p class="ft-pub">A publication of</p>
         <a class="ft-tbrpc" href="https://tbrpc.org/"><img src="assets/tbrpc-logo.png" width="600" height="105" alt="Tampa Bay Regional Planning Council" loading="lazy"></a>
-        <ul><li><a href="#subscribe">Get new stories by email</a></li></ul>
+        <ul><li><a href="subscribe.html">Subscribe to the Newsletter</a></li></ul>
       </div>
     </div>
     <div class="ft-bottom">
@@ -666,14 +712,14 @@ def page_events():
     <p class="cal-key"><span class="host host-bs">Bay Soundings</span> <span class="host host-tbrpc">TBRPC</span></p>
   </section>
   <section class="wrap block events-block" aria-labelledby="up-h">
-    <div class="block-head"><h2 id="up-h">Coming up</h2></div>
+    <div class="block-head"><h2 id="up-h">Upcoming Events</h2></div>
     <div class="chips" role="group" aria-label="Filter by host">
       <button type="button" class="chip" aria-pressed="true" data-topic="">All</button>
       {"".join(f'<button type="button" class="chip" aria-pressed="false" data-topic="{h}">{h}</button>' for h in HOSTS)}
     </div>
     <ol class="event-list" data-filter-list>{"".join(event_item(e, "h3") for e in UPCOMING)}</ol>
-    <p class="empty" hidden>No upcoming events from that host. <button type="button" class="linkish" data-reset>Show all events</button></p>
-    <p class="aside-note">Have an event for the calendar? <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">Send it to the editor</a> with the date, time, place and a link.</p>
+    <p class="empty" hidden>No upcoming events from that host. <button type="button" class="linkish" data-reset>Show All Events</button></p>
+    <p class="aside-note">To submit an event for the calendar, <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">email the editor</a> with the date, time, location and a link.</p>
   </section>
   {subscribe_band()}
 </main>""" + footer()
@@ -731,15 +777,15 @@ def page_event(e):
     <div class="wrap-narrow">
       <dl class="event-facts">{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows if v)}</dl>
       <p class="event-actions">
-        <a class="btn btn-buoy" href="{e["page"][:-5]}.ics" download>Add to calendar</a>
-        {f'<a class="btn btn-quiet" href="{esc(e["website"])}">Event website</a>' if e["website"] else ""}
+        <a class="btn btn-buoy" href="{e["page"][:-5]}.ics" download>Add to Calendar</a>
+        {f'<a class="btn btn-quiet" href="{esc(e["website"])}">Event Website</a>' if e["website"] else ""}
         <a class="btn btn-quiet" href="{esc(e["url"])}">View on {"baysoundings.com" if e["host"] == "Bay Soundings" else "tbrpc.org"}</a>
       </p>
     </div>
     <div class="story-body wrap-narrow">{clean_event_html(e["description"])}</div>
   </article>
   {f'''<section class="wrap block events-block" aria-labelledby="more-ev">
-    <div class="block-head"><h2 id="more-ev">More from {esc(e["host"])}</h2><a href="events.html">All events</a></div>
+    <div class="block-head"><h2 id="more-ev">More Events from {esc(e["host"])}</h2><a href="events.html">All Events</a></div>
     <ol class="event-list">{"".join(event_item(x) for x in more)}</ol>
   </section>''' if more else ""}
 </main>""" + footer()
@@ -766,7 +812,7 @@ TBRPC_LINKS = {
                    "Living shoreline guidance, permit resources and a model shoreline ordinance for local governments, contractors and waterfront owners."),
     "summit": ("Regional Resiliency Summit", f"{TB}/events/summit/",
                "A two-day summit each spring for people working on resilience in the region."),
-    "resiliency": ("Resiliency planning", f"{TB}/about/services/resiliency-planning/",
+    "resiliency": ("Resiliency Planning", f"{TB}/about/services/resiliency-planning/",
                    "How the region's local governments and partners plan together for sea level rise and extreme weather."),
     "coastal-plan": ("Tampa Bay Coastal Master Plan", f"{TB}/tbcmp/",
                      "A regional plan to identify flood-vulnerable communities and prioritize projects that reduce flood risk."),
@@ -774,7 +820,7 @@ TBRPC_LINKS = {
                "The Council's awards for projects across the region, presented each spring at the Regional Resiliency Summit."),
     "value": ("2023 Economic Valuation of Tampa Bay", f"{TB}/valueoftampabay-pressrelease/",
               "What the estuary contributes to the regional economy: jobs, waterfront property values and ecosystem services."),
-    "newsletters": ("TBRPC newsletters", "https://visitor.r20.constantcontact.com/d.jsp?llr=6spvu5bab&amp;p=oi&amp;m=6spvu5bab&amp;sit=vbnccthcb&amp;f=65483342-421f-4b59-a439-a60a925fd988",
+    "newsletters": ("TBRPC Newsletters", "https://visitor.r20.constantcontact.com/d.jsp?llr=6spvu5bab&amp;p=oi&amp;m=6spvu5bab&amp;sit=vbnccthcb&amp;f=65483342-421f-4b59-a439-a60a925fd988",
                     "Council news and meeting notices by email."),
 }
 SECTION_TBRPC = {"water": ["stormwater", "stormwater-committee", "abcm"], "wildlife": ["abcm", "value", "shorelines"],
@@ -798,7 +844,7 @@ def tbrpc_band(keys, hid="tb-h"):
     <div class="tb-intro">
       <a class="tb-logo" href="https://tbrpc.org/"><img src="assets/tbrpc-logo.png" width="320" height="56" alt="Tampa Bay Regional Planning Council"></a>
       <div class="tb-text">
-        <h2 id="{hid}">Get involved with the Council</h2>
+        <h2 id="{hid}">Get Involved with the Council</h2>
         <p>Bay Soundings is published by the Tampa Bay Regional Planning Council. Its committees, campaigns and events are open to residents. <a href="about.html#tbrpc">Learn more about Bay Soundings and the Council</a></p>
         {nxt}
       </div>
@@ -809,7 +855,7 @@ def tbrpc_band(keys, hid="tb-h"):
 
 
 def page_simple(slug, title, lede, body, current="", wide=False):
-    return head(f"{title} | Bay Soundings", lede, current) + f"""
+    return head(f"{title} | Bay Soundings", lede, current or slug) + f"""
 <main id="main">
   <article class="story page-{slug}">
     <header class="story-head wrap-narrow"><h1>{esc(title)}</h1><p class="story-dek">{esc(lede)}</p></header>
@@ -826,16 +872,16 @@ ALANA = 'Alana Todd, Principal Environmental Planner, <a href="mailto:alana@tbrp
 def page_about():
     body = f"""
 <p>Explore Tampa Bay's waterworld and watershed with Bay Soundings, an online news journal covering Florida's largest open-water estuary. Bay Soundings chronicles the news and issues affecting the bay, while profiling the people, places and creatures that make it so compelling.</p>
-<h2>Talk back</h2>
+<h2>Letters to the Editor</h2>
 <p>We welcome letters to the editor on topics covered in Bay Soundings, as well as articles or story ideas on issues affecting Tampa Bay and the region's natural resources. Send letters to {EDITOR}.</p>
-<h2>Send us your news</h2>
-<p>We're always interested in news about community organizations involved in Tampa Bay, and our <a href="events.html">calendar</a> highlights upcoming bay-related events and activities. Send news to {EDITOR}.</p>
-<h2>Help yourself</h2>
-<p>If you see an article in Bay Soundings that you would like to include in another publication, help yourself. All we ask is that the story appears with this credit: "Reprinted with permission from Bay Soundings." Photos may not be reprinted without express written permission.</p>
+<h2>Submit News and Events</h2>
+<p>Bay Soundings welcomes news from community organizations working on Tampa Bay, and our <a href="events.html">calendar</a> highlights upcoming bay-related events and activities. Send news to {EDITOR}.</p>
+<h2>Reprinting Stories</h2>
+<p>Bay Soundings stories may be reprinted in other publications free of charge. Reprints must carry this credit: "Reprinted with permission from Bay Soundings." Photos may not be reprinted without express written permission.</p>
 <h2 id="tbrpc">Published by the Tampa Bay Regional Planning Council</h2>
 <p>Bay Soundings is an independent publication of the <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a> that aims for complete and objective reporting on the challenges, programs and successes involving the Tampa Bay estuary, its watershed and the region's natural resources. It replaced the State of Tampa Bay Report, which the Council published each year until 2002.</p>
 <p>The Council's <a href="{TBRPC_LINKS["abcm"][1]}">Agency on Bay and Coastal Management</a> (ABCM) is its natural resources committee: a forum for open discussion of issues facing the Tampa Bay estuary and a voice for the protection, restoration and wise use of the bay. Instituted in 1985, it is recognized for its part in establishing the statewide Surface Water Improvement and Management (SWIM) Program and the National Estuary Programs for Tampa Bay and Sarasota Bay.</p>
-<h2>Get involved with the Council</h2>
+<h2>Get Involved with the Council</h2>
 {tbrpc_links(HOME_TBRPC)}
 <h2>Contact</h2>
 <p>Bay Soundings, c/o Tampa Bay Regional Planning Council<br>4000 Gateway Centre Blvd., Suite 100<br>Pinellas Park, FL 33782</p>
@@ -848,8 +894,8 @@ def page_sponsors():
                 ("Florida Department of Transportation, District Seven", "")]
     body = ("<p>Thank you to these sponsors for making Bay Soundings possible, with our deepest appreciation for your commitment to celebrating and preserving Florida's largest open-water estuary.</p>"
             '<ul class="sponsor-list">' + "".join(f'<li>{f"<a href=\"{u}\">{n}</a>" if u else n}</li>' for n, u in sponsors) + "</ul>"
-            f"<h2>Become a sponsor</h2><p>For information on sponsoring Bay Soundings, contact {ALANA}.</p>")
-    return page_simple("sponsors", "Our sponsors", "The organizations that make Bay Soundings possible.", body)
+            f"<h2>Become a Sponsor</h2><p>For information on sponsoring Bay Soundings, contact {ALANA}.</p>")
+    return page_simple("sponsors", "Our Sponsors", "The organizations that make Bay Soundings possible.", body)
 
 
 def page_glossary():
@@ -860,7 +906,7 @@ def page_glossary():
     nav = '<nav class="letter-nav" aria-label="Letters">' + "".join(f'<a href="#letter-{k.lower()}">{k}</a>' for k in by_letter) + "</nav>"
     body = nav + "".join(f'<h2 id="letter-{k.lower()}">{k}</h2><dl class="glossary">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in v) + "</dl>"
                          for k, v in by_letter.items())
-    return page_simple("glossary", "Glossary", "Words you will meet in stories about the bay.", body)
+    return page_simple("glossary", "Glossary", "Definitions of terms used in Bay Soundings stories.", body)
 
 
 def page_archive():
@@ -869,7 +915,7 @@ def page_archive():
             + "".join(f'<h2>{esc(html.unescape(y))}</h2><ul class="issue-list">'
                       + "".join(f'<li><a href="{u}">{esc(html.unescape(n))}</a></li>' for u, n in re.findall(r'<a [^>]*href="([^"]+)"[^>]*>([^<]+)</a>', block))
                       + "</ul>" for y, block in years))
-    return page_simple("archive", "Print archive", "Past issues of Bay Soundings, by year.", body)
+    return page_simple("archive", "Print Archive", "Past issues of Bay Soundings, by year.", body)
 
 
 def page_subscribe():
@@ -877,7 +923,7 @@ def page_subscribe():
 <main id="main">
   <article class="story">
     <header class="story-head wrap-narrow">
-      <h1>Stay up to date with Tampa Bay's environmental news</h1>
+      <h1>Stay Up to Date with Tampa Bay's Environmental News</h1>
       <p class="story-dek">Bay Soundings stories are published weekly, and each month subscribers receive an email newsletter with links to the latest stories.</p>
     </header>
     <div class="story-body wrap-narrow">
@@ -890,8 +936,8 @@ def page_subscribe():
 
 
 def page_404():
-    doc = page_simple("404", "Page not found", "That page has moved or never existed.",
-                      f'<p>Try <a href="stories.html">searching every story</a>, or start from a topic:</p><ul>'
+    doc = page_simple("404", "Page Not Found", "The page you requested could not be found. It may have moved.",
+                      f'<p><a href="stories.html">Search all stories</a> or browse by topic:</p><ul>'
                       + "".join(f'<li><a href="section-{k}.html">{v["name"]}</a></li>' for k, v in SECTIONS.items()) + "</ul>")
     # GitHub Pages serves this at any missing path, so relative links need the site root
     return doc.replace("<head>", '<head>\n<base href="/bay-soundings/">', 1)
@@ -923,7 +969,7 @@ def page_home():
   <ul class="headlines">{"".join(headline_item(s) for s in items[:3])}</ul>
 </article>""")
     lead_img = lead["image"] or {}
-    return head("Bay Soundings: Tampa Bay's environmental news", "Science and nature news from Florida's largest open-water estuary.", image=(lead["image"] or {}).get("large")) + f"""
+    return head("Bay Soundings: Tampa Bay's environmental news", "Science and nature news from Florida's largest open-water estuary.", "home", image=(lead["image"] or {}).get("large")) + f"""
 <main id="main">
   <section class="chart-masthead" aria-labelledby="lead-h">
     {chart_svg(seed=11)}
@@ -942,7 +988,7 @@ def page_home():
   </section>
 
   <section class="wrap block" aria-labelledby="latest-h">
-    <div class="block-head"><h2 id="latest-h">Latest stories</h2><a href="stories.html">All stories</a></div>
+    <div class="block-head"><h2 id="latest-h">Latest Stories</h2><a href="stories.html">All Stories</a></div>
     <div class="grid-3">{"".join(card(s) for s in latest)}</div>
   </section>
 
@@ -953,29 +999,29 @@ def page_home():
 
   <section class="shoal block-band" aria-labelledby="mad-h">
     <div class="wrap">
-      <div class="block-head"><h2 id="mad-h">Make a difference</h2><p>Things you can do at home and in your neighborhood.</p></div>
+      <div class="block-head"><h2 id="mad-h">Make a Difference</h2><p>Steps residents can take at home and in their neighborhoods.</p></div>
       <div class="grid-4">{"".join(card(s, dek=False, sizes="(min-width: 900px) 25vw, 50vw") for s in mad)}
         <aside class="invite" aria-labelledby="invite-h">
           <div class="invite-media" aria-hidden="true">{chart_svg(seed=5, w=600, h=400, cx=360, cy=210, levels=7, rmax=260, soundings=9, channel=True, cls="mini-chart")}</div>
-          <h3 id="invite-h">Doing something for the bay?</h3>
-          <p>Cleanups, plantings, citizen science, a school project. Tell us what your group is up to and it could be the next story here.</p>
-          <a class="btn btn-quiet" href="mailto:editor@baysoundings.com?subject=Make%20a%20difference%3A%20our%20project">Tell the editor</a>
+          <h3 id="invite-h">Share Your Project</h3>
+          <p>Bay Soundings welcomes story ideas about community cleanups, plantings, citizen science and school projects.</p>
+          <a class="btn btn-quiet" href="mailto:editor@baysoundings.com?subject=Make%20a%20difference%3A%20our%20project">Contact the Editor</a>
         </aside>
       </div>
     </div>
   </section>
 
   <section class="wrap block events-block" aria-labelledby="events-h">
-    <div class="block-head"><h2 id="events-h">Upcoming on the bay</h2><a href="events.html">All events</a></div>
+    <div class="block-head"><h2 id="events-h">Upcoming Events</h2><a href="events.html">All Events</a></div>
     <ol class="event-list">{"".join(event_item(e) for e in evs)}</ol>
-    <p class="aside-note">Have an event for the calendar? <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">Send it to the editor</a>.</p>
+    <p class="aside-note">To submit an event for the calendar, <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">email the editor</a>.</p>
   </section>
 
   {tbrpc_band(HOME_TBRPC)}
   <section class="wrap block" aria-labelledby="more-h">
-    <div class="block-head"><h2 id="more-h">More stories</h2></div>
+    <div class="block-head"><h2 id="more-h">More Stories</h2></div>
     <ul class="story-list">{"".join(list_item(s) for s in rest[:8])}</ul>
-    <p><a class="btn btn-quiet" href="stories.html">Browse all stories</a></p>
+    <p><a class="btn btn-quiet" href="stories.html">Browse All Stories</a></p>
   </section>
   {subscribe_band()}
 </main>""" + footer()
@@ -1023,17 +1069,17 @@ def page_story(s):
     <footer class="story-foot wrap-narrow">
       <p class="topics">Filed under {", ".join(f'<a href="section-{s["section"]}.html">{esc(t)}</a>' for t in s["categories"] if t != "Uncategorized")}</p>
       <section class="republish" id="republish" aria-labelledby="rep-h">
-        <h2 id="rep-h">Republish this story</h2>
-        <p>Newsletters and other publications may reprint Bay Soundings stories free of charge with this credit. Photos need separate written permission.</p>
+        <h2 id="rep-h">Republish This Story</h2>
+        <p>Newsletters and other publications may reprint Bay Soundings stories free of charge with this credit. Photos require separate written permission.</p>
         <p class="credit" id="credit-text">{esc(credit)}</p>
-        <button class="btn btn-quiet" type="button" data-copy="credit-text">Copy credit line</button>
+        <button class="btn btn-quiet" type="button" data-copy="credit-text">Copy Credit Line</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </section>
-      <p class="letters">Something to add? <a href="mailto:editor@baysoundings.com?subject=Letter%3A%20{esc(s["title"])}">Write a letter to the editor</a>.</p>
+      <p class="letters">To comment on this story, <a href="mailto:editor@baysoundings.com?subject=Letter%3A%20{esc(s["title"])}">submit a letter to the editor</a>.</p>
     </footer>
   </article>
   <section class="wrap block" aria-labelledby="related-h">
-    <div class="block-head"><h2 id="related-h">More from {SECTIONS[s["section"]]["name"]}</h2><a href="section-{s["section"]}.html">All {SECTIONS[s["section"]]["name"]} stories</a></div>
+    <div class="block-head"><h2 id="related-h">More from {SECTIONS[s["section"]]["name"]}</h2><a href="section-{s["section"]}.html">All {SECTIONS[s["section"]]["name"]} Stories</a></div>
     <div class="grid-3">{"".join(card(r, dek=False) for r in related)}</div>
   </section>
   {tbrpc_band(SECTION_TBRPC[s["section"]])}
@@ -1062,13 +1108,13 @@ def page_section(key):
     {card(lead, "large", h="h2", sizes="(min-width: 900px) 60vw, 100vw")}
   </section>
   <section class="wrap block" aria-labelledby="all-h">
-    <div class="block-head"><h2 id="all-h">All {v["name"]} stories</h2></div>
+    <div class="block-head"><h2 id="all-h">All {v["name"]} Stories</h2></div>
     <div class="chips" role="group" aria-label="Filter by topic">
       <button type="button" class="chip" aria-pressed="true" data-topic="">All</button>
       {"".join(f'<button type="button" class="chip" aria-pressed="false" data-topic="{esc(c)}">{esc(c.replace(" & ", " and "))}</button>' for c in chips)}
     </div>
     <ul class="story-list" data-filter-list>{"".join(list_item(s) for s in others)}</ul>
-    <p class="empty" hidden>No stories match that topic yet. <button type="button" class="linkish" data-reset>Show all {v["name"]} stories</button></p>
+    <p class="empty" hidden>No stories match that topic yet. <button type="button" class="linkish" data-reset>Show All {v["name"]} Stories</button></p>
   </section>
   {tbrpc_band(SECTION_TBRPC[key])}
   {subscribe_band()}
@@ -1076,11 +1122,11 @@ def page_section(key):
 
 
 def page_stories():
-    return head("All stories | Bay Soundings", "Search every Bay Soundings story.", "stories") + f"""
+    return head("All Stories | Bay Soundings", "Search every Bay Soundings story.", "stories") + f"""
 <main id="main">
   <section class="wrap block search-page" aria-labelledby="search-h">
-    <h1 id="search-h">All stories</h1>
-    <form class="search-form" role="search" onsubmit="return false">
+    <h1 id="search-h">All Stories</h1>
+    <form class="search-form" role="search" aria-label="Stories" onsubmit="return false">
       <label for="q">Search stories</label>
       <input id="q" type="search" placeholder="Try PFAS, drought or Crescent Lake" autocomplete="off">
       <label for="sec">Topic</label>
@@ -1091,7 +1137,7 @@ def page_stories():
     </form>
     <p class="result-count" role="status" aria-live="polite"></p>
     <ul class="story-list" data-search-list>{"".join(list_item(s, "h2") for s in STORIES)}</ul>
-    <p class="empty" hidden>No stories match. Try a shorter word, or <button type="button" class="linkish" data-reset>clear the search</button>.</p>
+    <p class="empty" hidden>No stories match. Try a shorter search term or <button type="button" class="linkish" data-reset>clear the search</button>.</p>
     <p class="aside-note">This concept searches the {len(STORIES)} stories in the mockup. The finished site searches all 620 stories and the print archive.</p>
   </section>
   {subscribe_band()}
