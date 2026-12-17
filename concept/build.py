@@ -1045,6 +1045,24 @@ def list_item(s, h="h3"):
 </li>"""
 
 
+def story_aside(s):
+    """Beside the story text: its topic, the latest stories, the next event and a subscribe prompt."""
+    k, v = s["section"], SECTIONS[s["section"]]
+    latest = [x for x in STORIES if x["id"] != s["id"]][:3]
+    e = UPCOMING[0] if UPCOMING else None
+    ev = (f'''<div><p class="mega-label">Next Event</p><div class="as-event event-{HOSTS[e["host"]]}">
+      <p class="event-date" aria-hidden="true"><span class="m">{e["dt"]:%b}</span><span class="d">{e["dt"].day}</span></p>
+      <div><a href="{e["page"]}">{esc(e["title"])}</a><p class="meta">{e["dt"]:%A}, {nice_date(e["dt"])}</p></div></div></div>''') if e else ""
+    return f'''<aside class="story-aside" aria-label="More from Bay Soundings">
+    <a class="as-topic" href="section-{k}.html"><img src="assets/topic-{k}.svg" width="1600" height="720" alt="" loading="lazy">
+      <span class="mega-label">Topic</span><span class="t-name">{v["name"]}</span><span class="t-blurb">{esc(v["blurb"])}</span></a>
+    <div><p class="mega-label">Latest Stories</p><ul class="as-list">{"".join(headline_item(x) for x in latest)}</ul></div>
+    {ev}
+    <div class="as-sub"><p class="t-name">Subscribe to Bay Soundings</p><p class="t-blurb">A monthly newsletter with links to the latest stories.</p>
+      <a class="btn btn-buoy" href="subscribe.html">Subscribe</a></div>
+  </aside>'''
+
+
 def page_story(s):
     related = [r for r in STORIES if r["section"] == s["section"] and r["id"] != s["id"]][:3]
     if len(related) < 3:
@@ -1053,6 +1071,7 @@ def page_story(s):
     credit = f'"{s["title"]}" by {s["byline"]}. Reprinted with permission from Bay Soundings, baysoundings.com.'
     return head(f'{s["title"]} | Bay Soundings', s["dek"], s["section"], (s["image"] or {}).get("large")) + f"""
 <main id="main">
+  <div class="wrap story-grid">
   <article class="story">
     <header class="story-head wrap-narrow">
       {label(s)}
@@ -1083,6 +1102,8 @@ def page_story(s):
       <p class="letters">To comment on this story, <a href="mailto:editor@baysoundings.com?subject=Letter%3A%20{esc(s["title"])}">submit a letter to the editor</a>.</p>
     </footer>
   </article>
+  {story_aside(s)}
+  </div>
   <section class="wrap block" aria-labelledby="related-h">
     <div class="block-head"><h2 id="related-h">More from {SECTIONS[s["section"]]["name"]}</h2><a href="section-{s["section"]}.html">All {SECTIONS[s["section"]]["name"]} Stories</a></div>
     <div class="grid-3">{"".join(card(r, dek=False) for r in related)}</div>
