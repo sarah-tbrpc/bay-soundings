@@ -407,14 +407,15 @@ def head(title, desc, current="", image=None):
   <div class="wrap header-row">
     <a class="brand" href="index.html"><img src="assets/bay-soundings-logo.png" width="230" height="60" alt="Bay Soundings, Tampa Bay's environmental news"></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="Sections">
+    <nav id="site-nav" class="site-nav" aria-label="Main">
       <ul class="nav-sections">
         {"".join(f'<li><a href="section-{k}.html"{" aria-current=\"page\"" if current == k else ""}>{esc(n)}</a></li>' for k, n in NAV)}
       </ul>
       <ul class="nav-utility">
         <li><a href="events.html"{" aria-current=\"page\"" if current == "events" else ""}>Events</a></li>
-        <li><a href="stories.html"{" aria-current=\"page\"" if current == "stories" else ""}>Search stories</a></li>
-        <li><a class="btn btn-buoy" href="#subscribe">Subscribe</a></li>
+        <li><a href="about.html"{" aria-current=\"page\"" if current == "about" else ""}>About</a></li>
+        <li><a href="stories.html"{" aria-current=\"page\"" if current == "stories" else ""}>Search</a></li>
+        <li><a class="btn btn-buoy" href="subscribe.html"{" aria-current=\"page\"" if current == "subscribe" else ""}>Subscribe</a></li>
       </ul>
     </nav>
   </div>
@@ -428,7 +429,7 @@ def subscribe_band():
   <div class="wrap subscribe-inner">
     <div>
       <h2 id="subscribe-h">Get new stories by email</h2>
-      <p>One email when new stories are published, usually twice a month. Unsubscribe any time.</p>
+      <p>New stories are published weekly. Subscribers get a monthly newsletter with links to the latest.</p>
     </div>
     <form class="subscribe-form" novalidate>
       <label for="sub-email">Email address</label>
@@ -464,8 +465,8 @@ MAP = "https://www.google.com/maps/search/?api=1&amp;query=4000+Gateway+Centre+B
 def footer(updated=None):
     """Same structure as the tbrpc.org footer: Bay Soundings is a TBRPC publication."""
     updated = updated or datetime.now()
-    row = [("About Us", f"{LIVE}/about-us/"), ("Our Sponsors", f"{LIVE}/our-sponsors/"), ("Glossary", f"{LIVE}/glossary/"),
-           ("Print Archive", f"{LIVE}/legacy-archives-2/"), ("Events", "events.html")]
+    row = [("About Us", "about.html"), ("Our Sponsors", "sponsors.html"), ("Glossary", "glossary.html"),
+           ("Print Archive", "archive.html"), ("Events", "events.html")]
     return f"""
 <footer class="site-footer">
   <div class="wrap">
@@ -531,12 +532,12 @@ def card(story, size="medium", dek=True, h="h3", sizes="(min-width: 900px) 33vw,
   {label(story)}
   <{h} class="card-title"><a href="{story["url"]}">{esc(story["title"])}</a></{h}>
   {f'<p class="card-dek">{esc(story["dek"])}</p>' if dek else ""}
-  <p class="meta"><span>{esc(story["byline"])}</span> <time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p>
+  <p class="meta"><span>By {esc(story["byline"])}</span> <time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p>
 </article>"""
 
 
 def headline_item(story):
-    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta">{f'<span>{esc(story["byline"])}</span> ' if story["byline"] else ""}<time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p></li>"""
+    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta">{f'<span>By {esc(story["byline"])}</span> ' if story["byline"] else ""}<time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p></li>"""
 
 
 TODAY = date.today()
@@ -717,6 +718,149 @@ assert "Ñ" * 120 in _probe.replace("\r\n ", ""), "ics fold broke text"
 assert "a\\,b\\;c" in _probe
 
 
+# --- TBRPC: Bay Soundings' publisher, and ways to take part -------------------------
+# Wording from TBRPC's own program pages (2027-web-update/content/subprograms.json and projects.json).
+TB = "https://tbrpc.org"
+TBRPC_LINKS = {
+    "abcm": ("Agency on Bay and Coastal Management", f"{TB}/about/services/environmental-planning/abcm/",
+             "The Council's natural resources committee and the region's forum on Tampa Bay since 1985. Meets the second Thursday of most months."),
+    "stormwater": ("Stormwater Stewardship Month", f"{TB}/stormwaterstewardship/",
+                   "A regional public education campaign each May on stormwater runoff, its sources of pollution and simple ways to reduce it."),
+    "stormwater-committee": ("Stormwater Management Committee", f"{TB}/about/services/environmental-planning/stormwater-management-committee/",
+                             "A regional committee that meets four times a year on stormwater pollution prevention education."),
+    "shorelines": ("Resilient Shorelines Resource Hub", f"{TB}/shorelines/",
+                   "Living shoreline guidance, permit resources and a model shoreline ordinance for local governments, contractors and waterfront owners."),
+    "summit": ("Regional Resiliency Summit", f"{TB}/events/summit/",
+               "A two-day summit each spring for people working on resilience in the region."),
+    "resiliency": ("Resiliency planning", f"{TB}/about/services/resiliency-planning/",
+                   "How the region's local governments and partners plan together for sea level rise and extreme weather."),
+    "coastal-plan": ("Tampa Bay Coastal Master Plan", f"{TB}/tbcmp/",
+                     "A regional plan to identify flood-vulnerable communities and prioritize projects that reduce flood risk."),
+    "awards": ("Future of the Region Awards", f"{TB}/events/for/",
+               "The Council's awards for projects across the region, presented each spring at the Regional Resiliency Summit."),
+    "value": ("2023 Economic Valuation of Tampa Bay", f"{TB}/valueoftampabay-pressrelease/",
+              "What the estuary contributes to the regional economy: jobs, waterfront property values and ecosystem services."),
+    "newsletters": ("TBRPC newsletters", "https://visitor.r20.constantcontact.com/d.jsp?llr=6spvu5bab&amp;p=oi&amp;m=6spvu5bab&amp;sit=vbnccthcb&amp;f=65483342-421f-4b59-a439-a60a925fd988",
+                    "Council news and meeting notices by email."),
+}
+SECTION_TBRPC = {"water": ["stormwater", "stormwater-committee", "abcm"], "wildlife": ["abcm", "value", "shorelines"],
+                 "habitat": ["shorelines", "abcm", "value"], "climate": ["resiliency", "coastal-plan", "summit"],
+                 "people": ["awards", "abcm", "newsletters"], "explore": ["value", "awards", "abcm"]}
+HOME_TBRPC = ["abcm", "stormwater", "shorelines", "summit", "awards", "newsletters"]
+NEXT_ABCM = next((e for e in UPCOMING if e["title"].startswith("Agency on Bay")), None)
+
+
+def tbrpc_links(keys):
+    return '<ul class="tb-links">' + "".join(
+        f'<li><a href="{u}">{esc(t)}</a><p>{esc(d)}</p></li>' for t, u, d in (TBRPC_LINKS[k] for k in keys)) + "</ul>"
+
+
+def tbrpc_band(keys, hid="tb-h"):
+    nxt = (f'<p class="tb-next">Next Agency on Bay and Coastal Management meeting: <a href="{NEXT_ABCM["page"]}">{NEXT_ABCM["dt"]:%A}, {nice_date(NEXT_ABCM["dt"])}</a></p>'
+           if NEXT_ABCM else "")
+    return f"""
+<section class="tb-band" aria-labelledby="{hid}">
+  <div class="wrap tb-grid">
+    <div class="tb-intro">
+      <a href="https://tbrpc.org/"><img src="assets/tbrpc-logo.png" width="240" height="42" alt="Tampa Bay Regional Planning Council"></a>
+      <h2 id="{hid}">Get involved with the Council</h2>
+      <p>Bay Soundings is published by the Tampa Bay Regional Planning Council. Its committees, campaigns and events are open to residents. <a href="about.html#tbrpc">How Bay Soundings and the Council fit together</a></p>
+      {nxt}
+    </div>
+    {tbrpc_links(keys)}
+  </div>
+</section>"""
+
+
+def page_simple(slug, title, lede, body, current="", wide=False):
+    return head(f"{title} | Bay Soundings", lede, current) + f"""
+<main id="main">
+  <article class="story page-{slug}">
+    <header class="story-head wrap-narrow"><h1>{esc(title)}</h1><p class="story-dek">{esc(lede)}</p></header>
+    <div class="story-body {"wrap" if wide else "wrap-narrow"}">{body}</div>
+  </article>
+</main>""" + footer()
+
+
+PAGES = {p["slug"]: p["content"] for p in json.loads((CONTENT / "pages.json").read_text())}
+EDITOR = '<a href="mailto:editor@baysoundings.com">editor@baysoundings.com</a>'
+ALANA = 'Alana Todd, Principal Environmental Planner, <a href="mailto:alana@tbrpc.org">alana@tbrpc.org</a>, 727-570-5151 ext. 40'
+
+
+def page_about():
+    body = f"""
+<p>Explore Tampa Bay's waterworld and watershed with Bay Soundings, an online news journal covering Florida's largest open-water estuary. Bay Soundings chronicles the news and issues affecting the bay, while profiling the people, places and creatures that make it so compelling.</p>
+<h2>Talk back</h2>
+<p>We welcome letters to the editor on topics covered in Bay Soundings, as well as articles or story ideas on issues affecting Tampa Bay and the region's natural resources. Send letters to {EDITOR}.</p>
+<h2>Send us your news</h2>
+<p>We're always interested in news about community organizations involved in Tampa Bay, and our <a href="events.html">calendar</a> highlights upcoming bay-related events and activities. Send news to {EDITOR}.</p>
+<h2>Help yourself</h2>
+<p>If you see an article in Bay Soundings that you would like to include in another publication, help yourself. All we ask is that the story appears with this credit: "Reprinted with permission from Bay Soundings." Photos may not be reprinted without express written permission.</p>
+<h2 id="tbrpc">Published by the Tampa Bay Regional Planning Council</h2>
+<p>Bay Soundings is an independent publication of the <a href="https://tbrpc.org/">Tampa Bay Regional Planning Council</a> that aims for complete and objective reporting on the challenges, programs and successes involving the Tampa Bay estuary, its watershed and the region's natural resources. It replaced the State of Tampa Bay Report, which the Council published each year until 2002.</p>
+<p>The Council's <a href="{TBRPC_LINKS["abcm"][1]}">Agency on Bay and Coastal Management</a> (ABCM) is its natural resources committee: a forum for open discussion of issues facing the Tampa Bay estuary and a voice for the protection, restoration and wise use of the bay. Instituted in 1985, it is recognized for its part in establishing the statewide Surface Water Improvement and Management (SWIM) Program and the National Estuary Programs for Tampa Bay and Sarasota Bay.</p>
+<h2>Get involved with the Council</h2>
+{tbrpc_links(HOME_TBRPC)}
+<h2>Contact</h2>
+<p>Bay Soundings, c/o Tampa Bay Regional Planning Council<br>4000 Gateway Centre Blvd., Suite 100<br>Pinellas Park, FL 33782</p>
+<p>{ALANA}</p>"""
+    return page_simple("about", "About Bay Soundings", "Tampa Bay's environmental news, from the Tampa Bay Regional Planning Council.", body, "about")
+
+
+def page_sponsors():
+    sponsors = [("Tampa Bay Regional Planning Council", "https://tbrpc.org/"), ("Tampa Bay Estuary Program", "https://tbep.org/"),
+                ("Florida Department of Transportation, District Seven", "")]
+    body = ("<p>Thank you to these sponsors for making Bay Soundings possible, with our deepest appreciation for your commitment to celebrating and preserving Florida's largest open-water estuary.</p>"
+            '<ul class="sponsor-list">' + "".join(f'<li>{f"<a href=\"{u}\">{n}</a>" if u else n}</li>' for n, u in sponsors) + "</ul>"
+            f"<h2>Become a sponsor</h2><p>For information on sponsoring Bay Soundings, contact {ALANA}.</p>")
+    return page_simple("sponsors", "Our sponsors", "The organizations that make Bay Soundings possible.", body)
+
+
+def page_glossary():
+    terms = re.findall(r'<dt[^>]*>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>', PAGES["glossary"], re.S)
+    by_letter = {}
+    for t, d in terms:
+        by_letter.setdefault(html.unescape(t).strip()[0].upper(), []).append((t.strip(), d.strip()))
+    nav = '<nav class="letter-nav" aria-label="Letters">' + "".join(f'<a href="#letter-{k.lower()}">{k}</a>' for k in by_letter) + "</nav>"
+    body = nav + "".join(f'<h2 id="letter-{k.lower()}">{k}</h2><dl class="glossary">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in v) + "</dl>"
+                         for k, v in by_letter.items())
+    return page_simple("glossary", "Glossary", "Words you will meet in stories about the bay.", body)
+
+
+def page_archive():
+    years = re.findall(r"<h3[^>]*>(.*?)</h3>(.*?)(?=<h3|$)", PAGES["legacy-archives-2"], re.S)
+    body = ("<p>Issues of Bay Soundings from 2002 to 2013. Each opens on the current Bay Soundings website.</p>"
+            + "".join(f'<h2>{esc(html.unescape(y))}</h2><ul class="issue-list">'
+                      + "".join(f'<li><a href="{u}">{esc(html.unescape(n))}</a></li>' for u, n in re.findall(r'<a [^>]*href="([^"]+)"[^>]*>([^<]+)</a>', block))
+                      + "</ul>" for y, block in years))
+    return page_simple("archive", "Print archive", "Past issues of Bay Soundings, by year.", body)
+
+
+def page_subscribe():
+    return head("Subscribe | Bay Soundings", "Get Bay Soundings stories by email.", "subscribe") + f"""
+<main id="main">
+  <article class="story">
+    <header class="story-head wrap-narrow">
+      <h1>Stay up to date with Tampa Bay's environmental news</h1>
+      <p class="story-dek">Bay Soundings stories are published weekly, and each month subscribers receive an email newsletter with links to the latest stories.</p>
+    </header>
+    <div class="story-body wrap-narrow">
+      <p>Thank you to our loyal readers. Stay connected with the people, creatures and issues that affect Tampa Bay: join the email list below or follow us on <a href="https://www.facebook.com/BaySoundings/">Facebook</a>.</p>
+    </div>
+  </article>
+  {subscribe_band()}
+  {tbrpc_band(["newsletters", "abcm", "stormwater"], "tb-sub")}
+</main>""" + footer()
+
+
+def page_404():
+    doc = page_simple("404", "Page not found", "That page has moved or never existed.",
+                      f'<p>Try <a href="stories.html">searching every story</a>, or start from a topic:</p><ul>'
+                      + "".join(f'<li><a href="section-{k}.html">{v["name"]}</a></li>' for k, v in SECTIONS.items()) + "</ul>")
+    # GitHub Pages serves this at any missing path, so relative links need the site root
+    return doc.replace("<head>", '<head>\n<base href="/bay-soundings/">', 1)
+
+
 # --- Pages ---------------------------------------------------------------------
 def page_home():
     lead, latest = STORIES[0], STORIES[1:4]
@@ -767,7 +911,7 @@ def page_home():
   </section>
 
   <section class="wrap block" aria-labelledby="sections-h">
-    <div class="block-head"><h2 id="sections-h">Sections</h2></div>
+    <div class="block-head"><h2 id="sections-h">Topics</h2></div>
     <div class="section-grid">{"".join(sec_html)}</div>
   </section>
 
@@ -791,6 +935,7 @@ def page_home():
     <p class="aside-note">Have an event for the calendar? <a href="mailto:editor@baysoundings.com?subject=Event%20for%20Bay%20Soundings">Send it to the editor</a>.</p>
   </section>
 
+  {tbrpc_band(HOME_TBRPC)}
   <section class="wrap block" aria-labelledby="more-h">
     <div class="block-head"><h2 id="more-h">More stories</h2></div>
     <ul class="story-list">{"".join(list_item(s) for s in rest[:8])}</ul>
@@ -802,13 +947,13 @@ def page_home():
 
 def list_item(s, h="h3"):
     return f"""
-<li class="list-item" data-section="{s["section"]}" data-topics="{esc("|".join(s["topics"]))}" data-search="{esc((s["title"] + " " + s["dek"] + " " + s["byline"]).lower())}">
+<li class="list-item" data-section="{s["section"]}" data-topics="{esc("|".join(s["topics"]))}" data-search="{esc(" ".join([s["title"], s["dek"], s["byline"], *s["topics"], *s["categories"]]).lower())}">
   <a class="list-media" href="{s["url"]}" tabindex="-1" aria-hidden="true">{img(s, "medium", sizes="200px")}</a>
   <div>
     {label(s)}
     <{h}><a href="{s["url"]}">{esc(s["title"])}</a></{h}>
     <p class="card-dek">{esc(s["dek"])}</p>
-    <p class="meta"><span>{esc(s["byline"])}</span> <time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time></p>
+    <p class="meta"><span>By {esc(s["byline"])}</span> <time datetime="{s["date"][:10]}">{nice_date(s["dt"])}</time></p>
   </div>
 </li>"""
 
@@ -855,6 +1000,7 @@ def page_story(s):
     <div class="block-head"><h2 id="related-h">More from {SECTIONS[s["section"]]["name"]}</h2><a href="section-{s["section"]}.html">All {SECTIONS[s["section"]]["name"]} stories</a></div>
     <div class="grid-3">{"".join(card(r, dek=False) for r in related)}</div>
   </section>
+  {tbrpc_band(SECTION_TBRPC[s["section"]])}
   {subscribe_band()}
 </main>""" + footer(s["dt"])
 
@@ -888,6 +1034,7 @@ def page_section(key):
     <ul class="story-list" data-filter-list>{"".join(list_item(s) for s in others)}</ul>
     <p class="empty" hidden>No stories match that topic yet. <button type="button" class="linkish" data-reset>Show all {v["name"]} stories</button></p>
   </section>
+  {tbrpc_band(SECTION_TBRPC[key])}
   {subscribe_band()}
 </main>""" + footer()
 
@@ -899,10 +1046,10 @@ def page_stories():
     <h1 id="search-h">All stories</h1>
     <form class="search-form" role="search" onsubmit="return false">
       <label for="q">Search stories</label>
-      <input id="q" type="search" placeholder="Try seagrass, PFAS or Crescent Lake" autocomplete="off">
-      <label for="sec">Section</label>
+      <input id="q" type="search" placeholder="Try PFAS, oysters or Crescent Lake" autocomplete="off">
+      <label for="sec">Topic</label>
       <select id="sec">
-        <option value="">All sections</option>
+        <option value="">All topics</option>
         {"".join(f'<option value="{k}">{v["name"]}</option>' for k, v in SECTIONS.items())}
       </select>
     </form>
@@ -980,7 +1127,7 @@ def favicon():
 
 
 def main():
-    out = {"index.html": page_home(), "stories.html": page_stories(), "events.html": page_events(), "civil-rights.html": page_civil_rights(), "accessibility.html": page_accessibility()}
+    out = {"index.html": page_home(), "stories.html": page_stories(), "events.html": page_events(), "about.html": page_about(), "sponsors.html": page_sponsors(), "glossary.html": page_glossary(), "archive.html": page_archive(), "subscribe.html": page_subscribe(), "404.html": page_404(), "civil-rights.html": page_civil_rights(), "accessibility.html": page_accessibility()}
     for k in SECTIONS:
         out[f"section-{k}.html"] = page_section(k)
     for s in STORIES:
