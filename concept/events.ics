@@ -6,7 +6,7 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:garden-bugs-20261001@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261001T100000
 DTEND:20261001T120000
 SUMMARY:Garden Bugs
@@ -15,7 +15,7 @@ URL:https://baysoundings.com/event/garden-bugs/
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261001@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261001T103000
 DTEND:20261001T110000
 SUMMARY:Book Time at Brooker
@@ -24,7 +24,7 @@ URL:https://baysoundings.com/event/book-time-at-brooker-3/2026-10-01/
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20261003@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261003T080000
 DTEND:20261003T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -33,7 +33,7 @@ URL:https://baysoundings.com/event/audubon-guided-bird-walk-3/2026-10-03/
 END:VEVENT
 BEGIN:VEVENT
 UID:composting-workshop-2-20261003@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261003T083000
 DTEND:20261003T093000
 SUMMARY:Composting Workshop
@@ -42,7 +42,7 @@ URL:https://baysoundings.com/event/composting-workshop-2/2026-10-03/
 END:VEVENT
 BEGIN:VEVENT
 UID:wildflower-pollinator-festival-3-20261003@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261003T090000
 DTEND:20261003T140000
 SUMMARY:Wildflower & Pollinator Festival
@@ -51,7 +51,7 @@ URL:https://baysoundings.com/event/wildflower-pollinator-festival-3/
 END:VEVENT
 BEGIN:VEVENT
 UID:moccasin-lake-invasive-species-removal-20261003@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261003T090000
 DTEND:20261003T110000
 SUMMARY:Moccasin Lake Invasive Species Removal
@@ -60,7 +60,7 @@ URL:https://baysoundings.com/event/moccasin-lake-invasive-species-removal/
 END:VEVENT
 BEGIN:VEVENT
 UID:microirrigation-workshop-5-20261003@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261003T093000
 DTEND:20261003T110000
 SUMMARY:Microirrigation Workshop
@@ -69,7 +69,7 @@ URL:https://baysoundings.com/event/microirrigation-workshop-5/2026-10-03/
 END:VEVENT
 BEGIN:VEVENT
 UID:rainwater-harvesting-workshop-2-20261003@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261003T110000
 DTEND:20261003T120000
 SUMMARY:Rainwater Harvesting Workshop
@@ -79,7 +79,7 @@ URL:https://baysoundings.com/event/rainwater-harvesting-workshop-2/2026-10-
 END:VEVENT
 BEGIN:VEVENT
 UID:fright-fest-2026-20261003@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261003T160000
 DTEND:20261003T200000
 SUMMARY:Fright Fest 2026
@@ -89,7 +89,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-sustainability-resiliency-network-quarterly-meeting-20261006@
  baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261006T100000
 DTEND:20261006T113000
 SUMMARY:Tampa Bay Sustainability & Resiliency Network Quarterly Meeting
@@ -99,7 +99,7 @@ URL:https://tbrpc.org/event/tampa-bay-sustainability-resiliency-network-qua
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261008@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261008T103000
 DTEND:20261008T110000
 SUMMARY:Book Time at Brooker
@@ -108,7 +108,7 @@ URL:https://baysoundings.com/event/book-time-at-brooker-3/2026-10-08/
 END:VEVENT
 BEGIN:VEVENT
 UID:20th-annual-autumn-harvest-festival-20261010@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261010T100000
 DTEND:20261010T150000
 SUMMARY:20th Annual Autumn Harvest Festival
@@ -117,7 +117,7 @@ URL:https://baysoundings.com/event/20th-annual-autumn-harvest-festival/
 END:VEVENT
 BEGIN:VEVENT
 UID:executive-budget-committee-5-20261012@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261012T090000
 DTEND:20261012T100000
 SUMMARY:Executive Budget Committee
@@ -126,7 +126,7 @@ URL:https://tbrpc.org/event/executive-budget-committee-5/
 END:VEVENT
 BEGIN:VEVENT
 UID:council-meeting-5-20261012@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261012T100000
 DTEND:20261012T120000
 SUMMARY:Council Meeting
@@ -136,7 +136,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:regional-resiliency-coalition-steering-committee-5-20261012@baysounding
  s.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261012T120000
 DTEND:20261012T140000
 SUMMARY:Regional Resiliency Coalition Steering Committee
@@ -147,7 +147,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:agency-on-bay-and-coastal-management-legislative-review-committee-20261
  013@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261013T140000
 DTEND:20261013T160000
 SUMMARY:Agency on Bay and Coastal Management – Legislative Review Committ
@@ -159,7 +159,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:resilient-shorelines-and-spaces-workgroup-meeting-4-20261014@baysoundin
  gs.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261014T100000
 DTEND:20261014T113000
 SUMMARY:Resilient Shorelines and Spaces Workgroup Meeting
@@ -169,7 +169,7 @@ URL:https://tbrpc.org/event/resilient-shorelines-and-spaces-workgroup-meeti
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261015@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261015T103000
 DTEND:20261015T110000
 SUMMARY:Book Time at Brooker
@@ -179,7 +179,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:courtney-campbell-scenic-highway-corridor-advisory-committee-meeting-5-
  20261016@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261016T100000
 DTEND:20261016T113000
 SUMMARY:Courtney Campbell Scenic Highway Corridor Advisory Committee Meetin
@@ -190,7 +190,7 @@ URL:https://tbrpc.org/event/courtney-campbell-scenic-highway-corridor-advis
 END:VEVENT
 BEGIN:VEVENT
 UID:the-life-of-a-dead-tree-3-20261017@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261017T103000
 DTEND:20261017T120000
 SUMMARY:The Life of a Dead Tree
@@ -199,7 +199,7 @@ URL:https://baysoundings.com/event/the-life-of-a-dead-tree-3/
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261022@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261022T103000
 DTEND:20261022T110000
 SUMMARY:Book Time at Brooker
@@ -209,7 +209,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-coastal-master-plan-joint-workgroup-meeting-2-20261022@baysou
  ndings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261022T130000
 DTEND:20261022T150000
 SUMMARY:Tampa Bay Coastal Master Plan – Joint Workgroup Meeting
@@ -219,7 +219,7 @@ URL:https://tbrpc.org/event/tampa-bay-coastal-master-plan-joint-workgroup-m
 END:VEVENT
 BEGIN:VEVENT
 UID:florida-native-plant-sale-20261024@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261024T090000
 DTEND:20261024T130000
 SUMMARY:FLORIDA NATIVE PLANT SALE
@@ -229,7 +229,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:stormwater-management-public-education-training-committee-4-20261027@ba
  ysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261027T093000
 DTEND:20261027T110000
 SUMMARY:Stormwater Management Public Education & Training Committee
@@ -239,7 +239,7 @@ URL:https://tbrpc.org/event/stormwater-management-public-education-training
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261029@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261029T103000
 DTEND:20261029T110000
 SUMMARY:Book Time at Brooker
@@ -248,7 +248,7 @@ URL:https://baysoundings.com/event/book-time-at-brooker-3/2026-10-29/
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261105@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261105T103000
 DTEND:20261105T110000
 SUMMARY:Book Time at Brooker
@@ -257,7 +257,7 @@ URL:https://baysoundings.com/event/book-time-at-brooker-3/2026-11-05/
 END:VEVENT
 BEGIN:VEVENT
 UID:resilient-roofs-insurance-savings-workshop-20261106@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261106T090000
 DTEND:20261106T130000
 SUMMARY:Resilient Roofs & Insurance Savings Workshop
@@ -267,7 +267,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-regional-gis-data-technology-group-4-20261106@baysoundings.co
  m
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261106T100000
 DTEND:20261106T110000
 SUMMARY:Tampa Bay Regional GIS Data & Technology Group
@@ -276,7 +276,7 @@ URL:https://tbrpc.org/event/tampa-bay-regional-gis-data-technology-group-4/
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20261107@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261107T080000
 DTEND:20261107T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -286,7 +286,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:comprehensive-economic-development-strategy-ceds-committee-workforce-co
  nstraints-housing-affordability-and-childcare-20261109@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261109T100000
 DTEND:20261109T120000
 SUMMARY:Comprehensive Economic Development Strategy (CEDS) Committee – Wo
@@ -297,7 +297,7 @@ URL:https://tbrpc.org/event/comprehensive-economic-development-strategy-ced
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261112@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261112T103000
 DTEND:20261112T110000
 SUMMARY:Book Time at Brooker
@@ -307,7 +307,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:resilient-land-use-and-building-design-work-group-4-20261112@baysoundin
  gs.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261112T133000
 DTEND:20261112T150000
 SUMMARY:Resilient Land Use and Building Design Work Group
@@ -318,7 +318,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:hazardous-materials-emergency-preparedness-hmep-subcommittee-quarterly-
  meeting-4-20261118@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261118T093000
 DTEND:20261118T103000
 SUMMARY:Hazardous Materials Emergency Preparedness (HMEP) Subcommittee Quar
@@ -330,7 +330,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-local-emergency-planning-committee-quarterly-meeting-3-202611
  18@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261118T103000
 DTEND:20261118T120000
 SUMMARY:Tampa Bay Local Emergency Planning Committee Quarterly Meeting
@@ -340,7 +340,7 @@ URL:https://tbrpc.org/event/tampa-bay-local-emergency-planning-committee-qu
 END:VEVENT
 BEGIN:VEVENT
 UID:stormwater-infrastructure-work-group-5-20261118@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261118T130000
 DTEND:20261118T143000
 SUMMARY:Stormwater/Infrastructure Work Group
@@ -349,7 +349,7 @@ URL:https://tbrpc.org/event/stormwater-infrastructure-work-group-5/
 END:VEVENT
 BEGIN:VEVENT
 UID:book-time-at-brooker-3-20261119@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261119T103000
 DTEND:20261119T110000
 SUMMARY:Book Time at Brooker
@@ -358,7 +358,7 @@ URL:https://baysoundings.com/event/book-time-at-brooker-3/2026-11-19/
 END:VEVENT
 BEGIN:VEVENT
 UID:loop-the-trails-hike-20261121@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261121T093000
 DTEND:20261121T110000
 SUMMARY:Loop the Trails Hike
@@ -368,7 +368,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-coastal-master-plan-joint-workgroup-meeting-3-20261203@baysou
  ndings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261203T130000
 DTEND:20261203T150000
 SUMMARY:Tampa Bay Coastal Master Plan – Joint Workgroup Meeting
@@ -378,7 +378,7 @@ URL:https://tbrpc.org/event/tampa-bay-coastal-master-plan-joint-workgroup-m
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20261205@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261205T080000
 DTEND:20261205T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -387,7 +387,7 @@ URL:https://baysoundings.com/event/audubon-guided-bird-walk-3/2026-12-05/
 END:VEVENT
 BEGIN:VEVENT
 UID:agency-on-bay-and-coastal-management-4-20261210@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261210T090000
 DTEND:20261210T120000
 SUMMARY:Agency on Bay and Coastal Management
@@ -396,7 +396,7 @@ URL:https://tbrpc.org/event/agency-on-bay-and-coastal-management-4/
 END:VEVENT
 BEGIN:VEVENT
 UID:nominating-committee-meeting-3-20261210@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261210T150000
 DTEND:20261210T153000
 SUMMARY:Nominating Committee Meeting
@@ -405,7 +405,7 @@ URL:https://tbrpc.org/event/nominating-committee-meeting-3/
 END:VEVENT
 BEGIN:VEVENT
 UID:executive-budget-committee-6-20261214@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261214T090000
 DTEND:20261214T100000
 SUMMARY:Executive Budget Committee
@@ -414,7 +414,7 @@ URL:https://tbrpc.org/event/executive-budget-committee-6/
 END:VEVENT
 BEGIN:VEVENT
 UID:council-meeting-7-20261214@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261214T100000
 DTEND:20261214T120000
 SUMMARY:Council Meeting
@@ -424,7 +424,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-lepc-epcra-how-to-comply-e-plan-guidance-virtual-workshop-202
  61215@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20261215T100000
 DTEND:20261215T110000
 SUMMARY:Tampa Bay LEPC EPCRA How-to-Comply E-Plan Guidance Virtual Workshop
@@ -434,7 +434,7 @@ URL:https://tbrpc.org/event/tampa-bay-lepc-epcra-how-to-comply-e-plan-guida
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20270102@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270102T080000
 DTEND:20270102T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -444,7 +444,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-sustainability-and-resiliency-network-meeting-20270105@baysou
  ndings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270105T100000
 DTEND:20270105T113000
 SUMMARY:Tampa Bay Sustainability and Resiliency Network Meeting
@@ -455,7 +455,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:comprehensive-economic-development-strategy-ceds-committee-2-20270111@b
  aysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270111T100000
 DTEND:20270111T120000
 SUMMARY:Comprehensive Economic Development Strategy (CEDS) Committee
@@ -466,7 +466,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:courtney-campbell-scenic-highway-causeway-advisory-committee-20270115@b
  aysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270115T100000
 DTEND:20270115T113000
 SUMMARY:Courtney Campbell Scenic Highway Causeway Advisory Committee
@@ -476,7 +476,7 @@ URL:https://tbrpc.org/event/courtney-campbell-scenic-highway-causeway-advis
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20270206@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270206T080000
 DTEND:20270206T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -486,7 +486,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:hazardous-materials-emergency-preparedness-hmep-quarterly-meeting-20270
  224@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270224T093000
 DTEND:20270224T103000
 SUMMARY:Hazardous Materials Emergency Preparedness (HMEP) Quarterly Meeting
@@ -497,7 +497,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-local-emergency-planning-committee-quarterly-meeting-4-202702
  24@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270224T103000
 DTEND:20270224T120000
 SUMMARY:Tampa Bay Local Emergency Planning Committee Quarterly Meeting
@@ -507,7 +507,7 @@ URL:https://tbrpc.org/event/tampa-bay-local-emergency-planning-committee-qu
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20270306@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270306T080000
 DTEND:20270306T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -516,7 +516,7 @@ URL:https://baysoundings.com/event/audubon-guided-bird-walk-3/2027-03-06/
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20270403@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270403T080000
 DTEND:20270403T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -526,7 +526,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:courtney-campbell-scenic-highway-corridor-advisory-committee-meeting-6-
  20270416@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270416T100000
 DTEND:20270416T113000
 SUMMARY:Courtney Campbell Scenic Highway Corridor Advisory Committee Meetin
@@ -537,7 +537,7 @@ URL:https://tbrpc.org/event/courtney-campbell-scenic-highway-corridor-advis
 END:VEVENT
 BEGIN:VEVENT
 UID:audubon-guided-bird-walk-3-20270501@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270501T080000
 DTEND:20270501T100000
 SUMMARY:Audubon Guided Bird Walk
@@ -547,7 +547,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:hazardous-materials-emergency-preparedness-hmep-quarterly-meeting-2-202
  70526@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270526T093000
 DTEND:20270526T103000
 SUMMARY:Hazardous Materials Emergency Preparedness (HMEP) Quarterly Meeting
@@ -558,7 +558,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:tampa-bay-local-emergency-planning-committee-quarterly-meeting-5-202705
  26@baysoundings.com
-DTSTAMP:20261217T211717
+DTSTAMP:20261217T173257Z
 DTSTART:20270526T103000
 DTEND:20270526T120000
 SUMMARY:Tampa Bay Local Emergency Planning Committee Quarterly Meeting

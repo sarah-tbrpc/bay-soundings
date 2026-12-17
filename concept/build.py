@@ -10,8 +10,9 @@ import math
 import random
 import re
 import calendar
+import subprocess
 import urllib.parse
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -21,6 +22,9 @@ esc = html.escape
 
 POSTS = json.loads((CONTENT / "posts.json").read_text())
 EVENTS = json.loads((CONTENT / "events.json").read_text())
+# calendar files are stamped with when the event data last changed, so rebuilding alone leaves them untouched
+_t = subprocess.run(["git", "log", "-1", "--format=%ct", "--", "events.json"], cwd=CONTENT, capture_output=True, text=True).stdout.strip()
+EVENTS_STAMP = f"{datetime.fromtimestamp(int(_t) if _t else datetime.now().timestamp(), timezone.utc):%Y%m%dT%H%M%SZ}"
 
 # --- Sections: 29 overlapping categories become six ---------------------------
 SECTIONS = {
@@ -123,6 +127,7 @@ def fit_story_img(m):
 def tidy(content):
     """Accessibility fixes for imported WordPress markup, shared by stories and events."""
     content = re.sub(r"<a [^>]*>((?:&nbsp;|\s)*)</a>", r"\1", content)  # links around a blank space say nothing to screen readers
+    content = re.sub(r'href="undefined" title="(https?://[^"]+)"', r'href="\1"', content)  # the old editor left the address in the title
     content = re.sub(r'href="((?:www\.)?[\w-]+\.(?:org|com|gov|net|edu|us)\b[^"]*)"', r'href="https://\1"', content, flags=re.I)  # links typed without https://
     content = re.sub(r"<iframe(?![^>]*\stitle=)", '<iframe title="Embedded video"', content)
     # the page title is the h1, so body headings start at h2 and step down one level at a time
@@ -787,7 +792,7 @@ def ics(events, name=""):
         # shortcut: floating local times (no TZID), fine while every event is in Tampa Bay; add a VTIMEZONE if that changes
         when = ([f"DTSTART;VALUE=DATE:{e['dt']:%Y%m%d}"] if e["all_day"]
                 else [f"DTSTART:{e['dt']:%Y%m%dT%H%M%S}", f"DTEND:{end:%Y%m%dT%H%M%S}"])
-        return ["BEGIN:VEVENT", f"UID:{e['slug']}-{e['dt']:%Y%m%d}@baysoundings.com", f"DTSTAMP:{datetime.now():%Y%m%dT%H%M%S}", *when,
+        return ["BEGIN:VEVENT", f"UID:{e['slug']}-{e['dt']:%Y%m%d}@baysoundings.com", f"DTSTAMP:{EVENTS_STAMP}", *when,
                 f"SUMMARY:{text(e['title'])}", f"LOCATION:{text(e['address'] or e['venue'] or 'Online')}", f"URL:{e['url']}", "END:VEVENT"]
 
     # a feed carries its name and asks calendar apps to check back twice a day
