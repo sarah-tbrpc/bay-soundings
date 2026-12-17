@@ -30,6 +30,28 @@ Likely causes of the warning, in order:
 
 Need from staff: the exact address that was in the address bar, and the date.
 
+### Update 2026-12-17: the admin page does not answer over HTTPS
+
+The warning appears when opening the dashboard. `https://baysoundings.com/wp-admin/`
+gave no response at all on two tries (30 and 40 seconds, zero bytes), while the
+homepage, `/wp-login.php` and `/wp-admin` (no trailing slash) answered within a
+second in the same run. It answered normally on 2026-12-09. Edge tries HTTPS
+first, gets nothing, falls back to `http://`, and shows the warning; that is why
+the login address carries `redirect_to=http://baysoundings.com/wp-admin/`.
+
+Later checks that day were rate-limited by the host (429), so this needs
+confirming from the server side.
+
+- **Until fixed:** log in at `https://baysoundings.com/wp-login.php`, typed
+  exactly. Don't log in from the warning page: on `http://` the password is
+  sent unencrypted.
+- **Ask Liquid Web** why `/wp-admin/` hangs over HTTPS (PHP and server error
+  logs around the time of a failed load). A plugin making a slow outside call
+  when the admin starts up, such as a license or update check, is a common cause.
+- **Then** force HTTPS (below) and add `define('FORCE_SSL_ADMIN', true);` to
+  `wp-config.php`. Doing this before the hang is fixed would make the dashboard
+  unreachable over both addresses.
+
 ### Fix: force HTTPS at the server
 
 Add to the top of `.htaccess`, above `# BEGIN WordPress`:
