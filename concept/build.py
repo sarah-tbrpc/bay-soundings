@@ -344,6 +344,7 @@ def footer(updated=None):
       <div class="ft-meta">
         <span>Page Last Updated:<b>{updated:%b %d, %Y}</b></span>
         <span>Editor:<b>Victoria Parsons</b></span>
+        <span>Website Manager:<b>Sarah Vitale</b></span>
         <span>Public Records Custodian:<b>Maria Robles</b></span>
       </div>
       <p class="ft-legal">{LEGAL} Photos may not be reprinted without written permission. © {datetime.now().year} Tampa Bay Regional Planning Council.</p>
