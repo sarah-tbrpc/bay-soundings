@@ -7,10 +7,12 @@
   const toggle = $('.menu-toggle');
   const nav = $('#site-nav');
   if (toggle && nav) {
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', String(open));
-      nav.classList.toggle('open', open);
+    const setNav = (open) => { toggle.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); };
+    toggle.addEventListener('click', () => setNav(toggle.getAttribute('aria-expanded') !== 'true'));
+    // the panel lies over the page, so a tap outside it or Escape closes it
+    document.addEventListener('click', (e) => { if (!e.target.closest('.site-header')) setNav(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('open') && $('#lang-menu')?.hidden !== false) { setNav(false); toggle.focus(); }
     });
   }
 
