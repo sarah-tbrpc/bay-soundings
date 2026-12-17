@@ -289,7 +289,7 @@ img.is-portrait { object-position: 50% 15%; }
   .story-body .wp-block-columns { flex-direction: column; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .chart-masthead .contours path { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: survey 2.6s cubic-bezier(.2, .6, .2, 1) forwards; }
+  .chart-masthead .contours path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: survey 2.6s cubic-bezier(.2, .6, .2, 1) forwards; }
   .chart-masthead .contours path:nth-child(2n) { animation-delay: .15s; }
   .chart-masthead .contours path:nth-child(3n) { animation-delay: .3s; }
   @keyframes survey { to { stroke-dashoffset: 0; } }
@@ -298,10 +298,10 @@ img.is-portrait { object-position: 50% 15%; }
   .site-header, .subscribe, .site-footer, .story-actions, .republish button, .chart { display: none !important; }
 }
 
-/* Homepage "More stories": two columns on wide screens */
+/* Story lists: two columns on wide screens so rows fill the width without overlong lines */
 @media (min-width: 1081px) {
-  .story-list.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
-  .story-list.two-col .list-item { grid-template-columns: 160px minmax(0, 1fr); }
+  .story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+  .story-list .list-item { grid-template-columns: 160px minmax(0, 1fr); }
 }
 
 @media (max-width: 800px) {
@@ -317,3 +317,4 @@ img.is-portrait { object-position: 50% 15%; }
 .invite h3 { font-size: 1.1875rem; }
 .invite p { font-size: .9375rem; color: var(--muted); }
 .invite .btn { margin-top: .25rem; background: #fff; }
+.chart path { stroke-linecap: round; }

@@ -169,55 +169,72 @@ def nice_date(dt):
 
 
 # --- Nautical chart art --------------------------------------------------------
-def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, soundings=46, channel=True, cls="chart"):
-    """Bathymetric contour lines with italic depth soundings, drawn like a NOAA chart."""
-    rnd = random.Random(seed)
+def spline(pts, closed=False):
+    """Catmull-Rom curve through pts, as cubic Beziers."""
+    n = len(pts)
+    at = (lambda i: pts[i % n]) if closed else (lambda i: pts[max(0, min(n - 1, i))])
+    d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
+    for i in range(n if closed else n - 1):
+        p0, p1, p2, p3 = at(i - 1), at(i), at(i + 1), at(i + 2)
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f" C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"
+    return d + ("Z" if closed else "")
+
+
+def stroke(d, weight="0.9"):
+    # pathLength=1 lets the draw-in animation finish every line, whatever its length
+    return f'<path d="{d}" stroke-width="{weight}" pathLength="1"/>'
+
+
+def note(x, y, s):
+    return f'<text x="{x:.0f}" y="{y:.0f}">{s}</text>'
+
+
+def svg(cls, w, h, strokes, notes, extra="", defs=""):
+    return (f'<svg class="{cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{defs}'
+            f'<g class="contours">{"".join(strokes)}</g>{extra}<g class="soundings">{"".join(notes)}</g></svg>')
+
+
+def rings(rnd, cx, cy, levels, rmax, sx=0.78, sy=1.35, rot=-0.55):
+    """Wobbly closed contours around a deep (or high) point. Returns strokes plus helpers to read depth back."""
     harmonics = [(k, rnd.uniform(0.03, 0.12) / k ** 0.35, rnd.uniform(0, 2 * math.pi)) for k in range(2, 7)]
-    sx, sy, rot = 0.78, 1.35, -0.55
 
     def shape(theta, lvl):
-        wob = sum(a * (1 + 0.25 * math.sin(lvl * 1.7 + ph)) * math.sin(k * theta + ph + lvl * 0.08) for k, a, ph in harmonics)
-        return 1 + wob
+        return 1 + sum(a * (1 + 0.25 * math.sin(lvl * 1.7 + ph)) * math.sin(k * theta + ph + lvl * 0.08) for k, a, ph in harmonics)
 
     def point(theta, r):
         x, y = r * math.cos(theta) * sx, r * math.sin(theta) * sy
         c, s = math.cos(rot), math.sin(rot)
         return cx + x * c - y * s, cy + x * s + y * c
 
-    def ring(R, lvl, n=96):
-        pts = [point(2 * math.pi * i / n, R * shape(2 * math.pi * i / n, lvl)) for i in range(n)]
-        d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
-        for i in range(n):  # closed Catmull-Rom spline as cubic Beziers
-            p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
-            c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-            c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-            d += f" C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}"
-        return d + "Z"
-
-    radii = [rmax * (1 - i / (levels + 0.6)) ** 1.15 for i in range(levels)]
-    paths = []
-    for i, R in enumerate(radii):
-        weight = "1.6" if i % 4 == 0 else "0.9"
-        paths.append(f'<path d="{ring(R, i)}" stroke-width="{weight}"/>')
-    # soundings: depth rises toward the deepest ring, in feet like Tampa Bay charts
-    nums = []
-    tries = 0
-    placed = []
-    while len(nums) < soundings and tries < 4000:
-        tries += 1
-        x, y = rnd.uniform(40, w - 40), rnd.uniform(40, h - 30)
-        if any((x - a) ** 2 + (y - b) ** 2 < 70 ** 2 for a, b in placed):
-            continue
+    def level_at(x, y):
         c, s = math.cos(-rot), math.sin(-rot)
         dx, dy = x - cx, y - cy
         lx, ly = (dx * c - dy * s) / sx, (dx * s + dy * c) / sy
         r, th = math.hypot(lx, ly), math.atan2(ly, lx)
-        depth_idx = sum(1 for i, R in enumerate(radii) if r < R * shape(th, i))
-        depth = max(1, round(depth_idx * 3.1 + rnd.uniform(-1.5, 2.5)))
+        return sum(1 for i, R in enumerate(radii) if r < R * shape(th, i))
+
+    radii = [rmax * (1 - i / (levels + 0.6)) ** 1.15 for i in range(levels)]
+    strokes = [stroke(spline([point(2 * math.pi * j / 96, R * shape(2 * math.pi * j / 96, i)) for j in range(96)], closed=True),
+                      "1.6" if i % 4 == 0 else "0.9") for i, R in enumerate(radii)]
+    return strokes, point, level_at
+
+
+def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, soundings=46, channel=True, cls="chart", xmin=40):
+    """Water: bathymetric contours with italic depth soundings, drawn like a NOAA chart."""
+    rnd = random.Random(seed)
+    strokes, point, level_at = rings(rnd, cx, cy, levels, rmax)
+    notes, placed, tries = [], [], 0
+    while len(notes) < soundings and tries < 4000:  # depth in feet rises toward the deepest ring
+        tries += 1
+        x, y = rnd.uniform(xmin, w - 40), rnd.uniform(40, h - 30)
+        if any((x - a) ** 2 + (y - b) ** 2 < 70 ** 2 for a, b in placed):
+            continue
+        depth = max(1, round(level_at(x, y) * 3.1 + rnd.uniform(-1.5, 2.5)))
         placed.append((x, y))
         frac = rnd.random() < 0.3 and depth < 12
-        label = f"{depth}<tspan dy=\"5\" font-size=\"0.72em\">{rnd.randint(1, 9)}</tspan>" if frac else str(depth)
-        nums.append(f'<text x="{x:.0f}" y="{y:.0f}">{label}</text>')
+        notes.append(note(x, y, f"{depth}<tspan dy=\"5\" font-size=\"0.72em\">{rnd.randint(1, 9)}</tspan>" if frac else str(depth)))
     extra = ""
     if channel:
         a, b = point(math.pi * 0.98, rmax * 1.5), point(-0.1, rmax * 0.35)
@@ -225,8 +242,137 @@ def chart_svg(seed=7, w=1600, h=720, cx=1120, cy=380, levels=11, rmax=640, sound
         extra = (f'<path class="channel" d="M{a[0]:.0f},{a[1]:.0f} Q{mx:.0f},{my:.0f} {b[0]:.0f},{b[1]:.0f}"/>'
                  f'<circle class="buoy" cx="{(a[0] + mx) / 2:.0f}" cy="{(a[1] + my) / 2 - 16:.0f}" r="5"/>'
                  f'<circle class="buoy" cx="{(mx + b[0]) / 2:.0f}" cy="{(my + b[1]) / 2 + 14:.0f}" r="5"/>')
-    return (f'<svg class="{cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-            f'<g class="contours">{"".join(paths)}</g>{extra}<g class="soundings">{"".join(nums)}</g></svg>')
+    return svg(cls, w, h, strokes, notes, extra)
+
+
+# Section mastheads: the same chart language, each drawing something from its topic.
+# Headlines sit on the left, so drawings keep their labels right of x=640.
+W, H = 1600, 720
+
+
+def walk(f, step):
+    """Points every `step` px along the curve f(t), t in 0..1, with the heading at each."""
+    out, prev, run = [], f(0), 0.0
+    for i in range(1, 2001):
+        p = f(i / 2000)
+        run += math.dist(prev, p)
+        if run >= step:
+            out.append((p, math.atan2(p[1] - prev[1], p[0] - prev[0])))
+            run = 0.0
+        prev = p
+    return out
+
+
+def art_wildlife(rnd):
+    """Bird tracks across rippled sand at low tide: a heron and a plover."""
+    strokes = []
+    for i in range(16):
+        y0, ph, amp = 20 + i * 46, rnd.uniform(0, 6.3), rnd.uniform(4, 9)
+        strokes.append(stroke(spline([(x, y0 + amp * math.sin(x * 0.009 + ph) + 8 * math.sin(x * 0.002 + i)) for x in range(-40, W + 81, 60)]),
+                              "1.4" if i % 5 == 0 else "0.7"))
+
+    def tracks(f, step, size, spread=0.55):
+        d = ""
+        for k, ((x, y), a) in enumerate(walk(f, step)):
+            side = size * 0.45 * (1 if k % 2 else -1)
+            ox, oy = x - side * math.sin(a), y + side * math.cos(a)
+            for s in (-spread, 0, spread):  # three toes forward, one back
+                d += f"M{ox:.1f},{oy:.1f}L{ox + size * math.cos(a + s):.1f},{oy + size * math.sin(a + s):.1f}"
+            d += f"M{ox:.1f},{oy:.1f}L{ox - size * 0.5 * math.cos(a):.1f},{oy - size * 0.5 * math.sin(a):.1f}"
+        return d
+
+    strokes.append(stroke(tracks(lambda t: (700 + 920 * t, 500 - 290 * t + 24 * math.sin(t * 5)), 74, 24), "1.6"))
+    strokes.append(stroke(tracks(lambda t: (1640 - 600 * t, 500 + 20 * math.sin(t * 9)), 30, 10, 0.7), "1.1"))
+    return strokes, [note(960, 350, "great blue heron"), note(1260, 550, "snowy plover")], ""
+
+
+def art_habitat(rnd):
+    """A seagrass meadow growing up from the bay floor, thickening toward the open water."""
+    floor = lambda x: H - 46 + 14 * math.sin(x * 0.006 + 1.3)
+    strokes = [stroke(spline([(x, floor(x)) for x in range(-40, W + 81, 40)]), "1.6"),
+               stroke(spline([(x, 205 + 6 * math.sin(x * 0.012)) for x in range(-40, W + 81, 40)]), "0.9")]  # the surface
+    x = 600.0
+    while x < W + 20:
+        for _ in range(rnd.randint(3, 6)):
+            bx = x + rnd.uniform(-10, 10)
+            by, tall, sway = floor(bx), rnd.uniform(140, 440) * min(1, (x - 520) / 520), rnd.uniform(-70, 90)
+            strokes.append(stroke(f"M{bx:.1f},{by:.1f} Q{bx + sway * .1:.1f},{by - tall * .6:.1f} {bx + sway:.1f},{by - tall:.1f}"))
+        x += rnd.uniform(28, 56)
+    return strokes, [note(720, 480, "shoal grass"), note(1010, 380, "turtle grass"), note(1360, 280, "manatee grass")], ""
+
+
+def art_climate(rnd):
+    """Gulf water temperature lines bending north, with a storm track curving into the coast."""
+    strokes, notes, n = [], [], 10
+    for i in range(n):
+        y0, ph = -20 + i * (H + 40) / (n - 1), rnd.uniform(0, 6.3)
+        f = lambda x: y0 - 110 * math.exp(-((x - 1180) / 360) ** 2) + 16 * math.sin(x * 0.004 + ph)
+        strokes.append(stroke(spline([(x, f(x)) for x in range(-40, W + 81, 60)]), "1.6" if i % 3 == 0 else "0.9"))
+        lx = 680 + (i * 331) % 860
+        notes.append(note(lx, f(lx) - 8, f"{78 + i}°"))
+    track = [(1560, H + 40), (1390, 560), (1230, 420), (1160, 260), (1220, 110), (1380, -40)]
+    extra = f'<path class="channel" d="{spline(track)}"/>' + "".join(f'<circle class="buoy" cx="{x}" cy="{y}" r="5"/>' for x, y in track[1:5])
+    return strokes, notes, extra
+
+
+def art_people(rnd):
+    """A planning map: a waterfront neighborhood's streets and lots, a pier, and the shore path."""
+    shore = lambda y: 1000 + 70 * math.sin(y * 0.008 + 0.6)
+    edge = [(shore(y), y) for y in range(-40, H + 81, 40)]
+    land_id = f"land{rnd.randint(1000, 9999)}"
+    defs = f'<defs><clipPath id="{land_id}"><path d="{spline(edge)} L{W + 40},{H + 80} L{W + 40},-40Z"/></clipPath></defs>'
+    streets, lots = "", ""
+    for bx in range(760, 1900, 130):
+        streets += f"M{bx - 6},-300V1000M{bx + 6},-300V1000"
+        for by in range(-300, 1000, 100):
+            lots += "".join(f"M{bx + 10 + k * 22},{by + 10}V{by + 90}" for k in range(1, 5)) + f"M{bx + 10},{by + 50}H{bx + 120}"
+    for by in range(-300, 1000, 100):
+        streets += f"M600,{by - 6}H2000M600,{by + 6}H2000"
+    strokes = [stroke(spline(edge), "1.6")]
+    strokes += [stroke(spline([(shore(y) - off, y) for y in range(-40, H + 81, 40)]), "0.9") for off in (70, 170)]
+    strokes += [stroke(f"M{shore(300) - 4:.0f},300H{shore(300) - 150:.0f}", "1.6")]  # pier
+    extra = (f'<g clip-path="url(#{land_id})"><g transform="rotate(-8 1200 360)" class="contours">'
+             f'{stroke(streets, "1.1")}{stroke(lots, "0.5")}</g></g>'
+             f'<path class="channel" d="{spline([(shore(y) + 34, y) for y in range(-40, H + 81, 40)])}"/>')
+    notes = [note(shore(y) - off, y, d) for y, off, d in ((230, 110, "4"), (420, 140, "7"), (500, 60, "3"))]
+    return strokes, notes + [note(shore(300) - 130, 288, "pier")], extra, defs
+
+
+def art_explore(rnd):
+    """A trail map: hills and a mangrove island in contour, a dashed trail with mile markers."""
+    strokes = []
+    for cx, cy, lv, r in ((900, 230, 6, 210), (1350, 540, 7, 260), (1500, 110, 4, 150)):
+        strokes += rings(rnd, cx, cy, lv, r, 1, 1, rnd.uniform(-1, 1))[0]
+    trail = [(600, 600), (760, 470), (1060, 420), (1150, 330), (1290, 250), (1420, 320), (1660, 290)]
+    extra = f'<path class="channel" d="{spline(trail)}"/>' + "".join(f'<circle class="buoy" cx="{x}" cy="{y}" r="5"/>' for x, y in trail[1:6:2])
+    notes = [note(x + 14, y - 14, m) for (x, y), m in zip(trail[1:6:2], ("0.5 mi", "1.5 mi", "2.5 mi"))]
+    return strokes, notes, extra
+
+
+def art_events(rnd):
+    """A week of Tampa Bay tides: mixed tides, each day about 50 minutes later."""
+    strokes, notes = [], []
+    for day in range(5):
+        base, lag = 110 + day * 125, day * 50 / 60
+        ht = lambda t: 1.1 * math.cos(2 * math.pi * (t - lag) / 12.42) + 0.6 * math.cos(2 * math.pi * (t - lag) / 24.84 + 1)
+        y = lambda x: base - 30 * ht(x / 33)  # 33 px per hour, two days across
+        strokes.append(stroke(spline([(x, y(x)) for x in range(-40, W + 41, 20)]), "1.6" if day == 2 else "0.9"))
+        for x in range(660, W - 60, 6):
+            if (y(x) - y(x - 6)) * (y(x + 6) - y(x)) < 0:  # turning point: high or low water
+                hi = y(x) < base
+                notes.append(note(x - 18, y(x) + (-14 if hi else 28), f"{'H' if hi else 'L'} {1.2 + 0.9 * ht(x / 33):.1f}"))
+    return strokes, notes, ""
+
+
+ART = {"wildlife": art_wildlife, "habitat": art_habitat, "climate": art_climate, "people": art_people,
+       "explore": art_explore, "events": art_events}
+
+
+def masthead_svg(topic, seed=3):
+    if topic not in ART:
+        return chart_svg(seed=seed, levels=8, soundings=30, channel=True, xmin=640)
+    strokes, notes, extra, *defs = ART[topic](random.Random(seed))
+    return svg("chart", W, H, strokes, notes, extra, *defs)
 
 
 # --- Shared page parts ---------------------------------------------------------
@@ -475,7 +621,7 @@ def page_home():
 
   <section class="wrap block" aria-labelledby="more-h">
     <div class="block-head"><h2 id="more-h">More stories</h2></div>
-    <ul class="story-list two-col">{"".join(list_item(s) for s in rest[:8])}</ul>
+    <ul class="story-list">{"".join(list_item(s) for s in rest[:8])}</ul>
     <p><a class="btn btn-quiet" href="stories.html">Browse all stories</a></p>
   </section>
   {subscribe_band()}
@@ -565,7 +711,7 @@ def page_section(key):
     return head(f'{v["name"]} | Bay Soundings', v["blurb"], key) + f"""
 <main id="main">
   <section class="chart-masthead section-masthead" aria-labelledby="sec-h">
-    {chart_svg(seed=len(key) * 13 + 3, levels=8, soundings=30, channel=False)}
+    {masthead_svg(key)}
     <div class="wrap section-intro">
       <h1 id="sec-h">{v["name"]}</h1>
       <p>{esc(v["blurb"])}</p>
@@ -674,7 +820,7 @@ def page_events():
     return head("Events | Bay Soundings", "Bay-related events and activities around Tampa Bay.", "events") + f"""
 <main id="main">
   <section class="chart-masthead section-masthead" aria-labelledby="ev-h">
-    {chart_svg(seed=29, levels=8, soundings=30, channel=True)}
+    {masthead_svg("events")}
     <div class="wrap section-intro">
       <h1 id="ev-h">Events</h1>
       <p>Bird walks, cleanups, festivals and talks around Tampa Bay.</p>
