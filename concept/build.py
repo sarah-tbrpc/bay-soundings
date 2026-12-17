@@ -700,6 +700,35 @@ def calendar_months():
     return date(*start, 1).strftime("%B %Y"), "".join(tables)
 
 
+# shortcut: the concept's address; becomes https://baysoundings.com/ at launch, where The Events Calendar serves its own feed
+SITE = "https://sarah-tbrpc.github.io/bay-soundings/"
+FEEDS = [("events.ics", "Bay Soundings Events", None), ("events-bay-soundings.ics", "Bay Soundings Events (Bay Soundings only)", "Bay Soundings"),
+         ("events-tbrpc.ics", "Bay Soundings Events (TBRPC only)", "TBRPC")]
+
+
+def subscribe_menu():
+    """Calendar apps re-check a subscribed feed on their own, so new events appear without another download."""
+    url = SITE + FEEDS[0][0]
+    q = urllib.parse.quote
+    webcal = url.replace("https://", "webcal://")
+    apps = [("Google Calendar", f"https://calendar.google.com/calendar/render?cid={q(webcal, safe='')}"),
+            ("Apple Calendar", webcal),
+            ("Outlook.com", f"https://outlook.live.com/calendar/0/addfromweb?url={q(url, safe='')}&amp;name={q(FEEDS[0][1])}"),
+            ("Outlook 365", f"https://outlook.office.com/calendar/0/addfromweb?url={q(url, safe='')}&amp;name={q(FEEDS[0][1])}")]
+    only = " or ".join(f'<a href="{(SITE + f).replace("https://", "webcal://")}">{h} only</a>' for f, _, h in FEEDS[1:])
+    return f'''<details class="cal-sub">
+        <summary class="btn btn-quiet">Subscribe to Calendar</summary>
+        <div class="cal-sub-panel">
+          <p>New events appear in your calendar automatically.</p>
+          <ul class="cal-sub-apps">{"".join(f'<li><a class="btn btn-quiet" href="{u}">{n}</a></li>' for n, u in apps)}</ul>
+          <p class="cal-sub-url">Or copy the feed address into any calendar app: <code id="feed-url">{url}</code></p>
+          <button class="btn btn-quiet" type="button" data-copy="feed-url" data-copied="Feed address copied.">Copy Link</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <p class="cal-sub-only">Subscribe to {only}.</p>
+        </div>
+      </details>'''
+
+
 def page_events():
     title, tables = calendar_months()
     return head("Events | Bay Soundings", "Bay-related events around Tampa Bay, and meetings of the Tampa Bay Regional Planning Council.", "events") + f"""
@@ -724,7 +753,7 @@ def page_events():
     <p class="cal-key"><span class="host host-bs">Bay Soundings</span> <span class="host host-tbrpc">TBRPC</span></p>
   </section>
   <section class="wrap block events-block" aria-labelledby="up-h">
-    <div class="block-head"><h2 id="up-h">Upcoming Events</h2></div>
+    <div class="block-head"><h2 id="up-h">Upcoming Events</h2>{subscribe_menu()}</div>
     <div class="chips" role="group" aria-label="Filter by host">
       <button type="button" class="chip" aria-pressed="true" data-topic="">All</button>
       {"".join(f'<button type="button" class="chip" aria-pressed="false" data-topic="{h}">{h}</button>' for h in HOSTS)}
@@ -737,8 +766,9 @@ def page_events():
 </main>""" + footer()
 
 
-def ics(e):
-    """A one-event calendar file. Lines are CRLF and folded at 75 octets, per RFC 5545."""
+def ics(events, name=""):
+    """A calendar file: one event to download, or a named feed people subscribe to.
+    Lines are CRLF and folded at 75 octets, per RFC 5545."""
     def text(s):
         return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
@@ -752,14 +782,17 @@ def ics(e):
             b = b[cut:]
         return "\r\n ".join(out + [b.decode()])
 
-    end = datetime.fromisoformat(e["end"].replace(" ", "T"))
-    # shortcut: floating local times (no TZID), fine while every event is in Tampa Bay; add a VTIMEZONE if that changes
-    when = ([f"DTSTART;VALUE=DATE:{e['dt']:%Y%m%d}"] if e["all_day"]
-            else [f"DTSTART:{e['dt']:%Y%m%dT%H%M%S}", f"DTEND:{end:%Y%m%dT%H%M%S}"])
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bay Soundings//Events//EN", "BEGIN:VEVENT",
-             f"UID:{e['slug']}-{e['dt']:%Y%m%d}@baysoundings.com", f"DTSTAMP:{datetime.now():%Y%m%dT%H%M%S}", *when,
-             f"SUMMARY:{text(e['title'])}", f"LOCATION:{text(e['address'] or e['venue'] or 'Online')}", f"URL:{e['url']}",
-             "END:VEVENT", "END:VCALENDAR"]
+    def vevent(e):
+        end = datetime.fromisoformat(e["end"].replace(" ", "T"))
+        # shortcut: floating local times (no TZID), fine while every event is in Tampa Bay; add a VTIMEZONE if that changes
+        when = ([f"DTSTART;VALUE=DATE:{e['dt']:%Y%m%d}"] if e["all_day"]
+                else [f"DTSTART:{e['dt']:%Y%m%dT%H%M%S}", f"DTEND:{end:%Y%m%dT%H%M%S}"])
+        return ["BEGIN:VEVENT", f"UID:{e['slug']}-{e['dt']:%Y%m%d}@baysoundings.com", f"DTSTAMP:{datetime.now():%Y%m%dT%H%M%S}", *when,
+                f"SUMMARY:{text(e['title'])}", f"LOCATION:{text(e['address'] or e['venue'] or 'Online')}", f"URL:{e['url']}", "END:VEVENT"]
+
+    # a feed carries its name and asks calendar apps to check back twice a day
+    feed = [f"X-WR-CALNAME:{text(name)}", "REFRESH-INTERVAL;VALUE=DURATION:PT12H", "X-PUBLISHED-TTL:PT12H"] if name else []
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bay Soundings//Events//EN", *feed, *(l for e in events for l in vevent(e)), "END:VCALENDAR"]
     return "\r\n".join(fold(l) for l in lines) + "\r\n"
 
 
@@ -804,10 +837,11 @@ def page_event(e):
 
 
 # self-check: folded lines stay within 75 octets and a long title survives unfolding
-_probe = ics({**ALL_EVENTS[0], "title": "Ñ" * 120, "address": "a,b;c"})
+_probe = ics([{**ALL_EVENTS[0], "title": "Ñ" * 120, "address": "a,b;c"}], "Feed")
 assert all(len(l.encode()) <= 75 for l in _probe.split("\r\n")), "ics line too long"
 assert "Ñ" * 120 in _probe.replace("\r\n ", ""), "ics fold broke text"
 assert "a\\,b\\;c" in _probe
+assert "X-WR-CALNAME:Feed" in _probe and _probe.count("BEGIN:VEVENT") == 1
 
 
 # --- TBRPC: Bay Soundings' publisher, and ways to take part -------------------------
@@ -1275,7 +1309,7 @@ def main():
         out[s["url"]] = page_story(s)
     for e in ALL_EVENTS:
         out[e["page"]] = page_event(e)
-        (HERE / (e["page"][:-5] + ".ics")).write_bytes(ics(e).encode())
+        (HERE / (e["page"][:-5] + ".ics")).write_bytes(ics([e]).encode())
     for name, doc in out.items():
         (HERE / name).write_text(doc)
     (HERE / "assets" / "favicon.svg").write_text(favicon())
@@ -1285,6 +1319,8 @@ def main():
     print(f"wrote {len(out)} pages")
     for k in SECTIONS:
         print(f"  {k:9} {sum(1 for s in STORIES if s['section'] == k)} stories")
+    for f, name, host in FEEDS:
+        (HERE / f).write_bytes(ics([e for e in ALL_EVENTS if host in (None, e["host"])], name).encode())
 
 
 if __name__ == "__main__":

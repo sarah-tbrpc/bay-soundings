@@ -271,9 +271,9 @@ img.is-portrait { object-position: 50% 15%; }
   .search-form { grid-template-columns: 1fr; }
   .search-form label, .search-form input, .search-form select { grid-row: auto; }
 }
-@media (max-width: 560px) {
+@media (max-width: 599px) {
   .brand img { width: 170px; }
-  .grid-4, .section-grid { grid-template-columns: 1fr; }
+  .grid-4, .section-grid, .event-list { grid-template-columns: 1fr; }
   .field-row { flex-direction: column; }
   .story-body { font-size: 1.1875rem; }
   .story-body .wp-block-columns { flex-direction: column; }
@@ -499,3 +499,15 @@ img.is-portrait { object-position: 50% 15%; }
 .as-sub .btn { margin-top: 8px; }
 @media (max-width: 1080px) { .story-grid { grid-template-columns: minmax(0, 1fr); gap: 0; } .story-aside { display: none; } }
 .trim { display: block; overflow: hidden; border-radius: var(--radius); }  /* crops a graphic's blank margins, see trim() in build.py */
+
+/* Events: subscribe to the calendar feed */
+.cal-sub { position: relative; }
+.cal-sub summary { list-style: none; white-space: nowrap; }
+.cal-sub summary::-webkit-details-marker { display: none; }
+.cal-sub-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: min(480px, calc(100vw - 2 * var(--gap))); display: grid; justify-items: start; gap: 12px;
+  padding: 20px 24px; background: #fff; border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 16px 32px -16px rgba(28, 43, 48, .35); font-size: .9375rem; }
+.cal-sub-apps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-sub-url code { display: block; margin-top: 4px; font-size: .8125rem; word-break: break-all; color: var(--channel); }
+.cal-sub-only { color: var(--muted); }
+.cal-sub .form-status:empty { display: none; }
+@media (max-width: 800px) { .cal-sub-panel { left: 0; right: auto; } }  /* the button wraps under the heading here */

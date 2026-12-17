@@ -126,9 +126,9 @@
     const status = b.parentElement.querySelector('.form-status');
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent = 'Credit line copied.';
+      status.textContent = b.dataset.copied || 'Credit line copied.';
     } catch (_) {
-      status.textContent = 'Select the credit line above and copy it.';
+      status.textContent = 'Select the text above and copy it.';
     }
   }));
 

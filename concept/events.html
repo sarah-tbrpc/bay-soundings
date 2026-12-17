@@ -79,7 +79,17 @@
     <p class="cal-key"><span class="host host-bs">Bay Soundings</span> <span class="host host-tbrpc">TBRPC</span></p>
   </section>
   <section class="wrap block events-block" aria-labelledby="up-h">
-    <div class="block-head"><h2 id="up-h">Upcoming Events</h2></div>
+    <div class="block-head"><h2 id="up-h">Upcoming Events</h2><details class="cal-sub">
+        <summary class="btn btn-quiet">Subscribe to Calendar</summary>
+        <div class="cal-sub-panel">
+          <p>New events appear in your calendar automatically.</p>
+          <ul class="cal-sub-apps"><li><a class="btn btn-quiet" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fsarah-tbrpc.github.io%2Fbay-soundings%2Fevents.ics">Google Calendar</a></li><li><a class="btn btn-quiet" href="webcal://sarah-tbrpc.github.io/bay-soundings/events.ics">Apple Calendar</a></li><li><a class="btn btn-quiet" href="https://outlook.live.com/calendar/0/addfromweb?url=https%3A%2F%2Fsarah-tbrpc.github.io%2Fbay-soundings%2Fevents.ics&amp;name=Bay%20Soundings%20Events">Outlook.com</a></li><li><a class="btn btn-quiet" href="https://outlook.office.com/calendar/0/addfromweb?url=https%3A%2F%2Fsarah-tbrpc.github.io%2Fbay-soundings%2Fevents.ics&amp;name=Bay%20Soundings%20Events">Outlook 365</a></li></ul>
+          <p class="cal-sub-url">Or copy the feed address into any calendar app: <code id="feed-url">https://sarah-tbrpc.github.io/bay-soundings/events.ics</code></p>
+          <button class="btn btn-quiet" type="button" data-copy="feed-url" data-copied="Feed address copied.">Copy Link</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <p class="cal-sub-only">Subscribe to <a href="webcal://sarah-tbrpc.github.io/bay-soundings/events-bay-soundings.ics">Bay Soundings only</a> or <a href="webcal://sarah-tbrpc.github.io/bay-soundings/events-tbrpc.ics">TBRPC only</a>.</p>
+        </div>
+      </details></div>
     <div class="chips" role="group" aria-label="Filter by host">
       <button type="button" class="chip" aria-pressed="true" data-topic="">All</button>
       <button type="button" class="chip" aria-pressed="false" data-topic="Bay Soundings">Bay Soundings</button><button type="button" class="chip" aria-pressed="false" data-topic="TBRPC">TBRPC</button>
