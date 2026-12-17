@@ -338,8 +338,8 @@ def footer(updated=None):
     </div>
     <div class="ft-bottom">
       <nav class="ft-links" aria-label="Policies">
-        <a href="https://tbrpc.org/#popup-disclaimer">Non-Discrimination &amp; Civil Rights</a>
-        <a href="https://tbrpc.org/#popup-accessibility">Accessibility</a>
+        <a href="civil-rights.html">Non-Discrimination &amp; Civil Rights</a>
+        <a href="accessibility.html">Accessibility</a>
       </nav>
       <div class="ft-meta">
         <span>Page Last Updated:<b>{updated:%b %d, %Y}</b></span>
@@ -610,6 +610,65 @@ def page_stories():
 </main>""" + footer()
 
 
+CIVIL = json.loads((CONTENT / "civil-rights.json").read_text())  # TBRPC's page, from 2027-web-update/content/pages.json
+# TBRPC prototype links -> pages that exist (tbrpc.org links checked 2026-12-04); unlisted ones are dropped
+POLICY_LINKS = {"accessibility.html": "accessibility.html", "contact.html": "https://tbrpc.org/contact/",
+                "careers.html": "https://tbrpc.org/about/careers/", "staff.html": "https://tbrpc.org/about/staff-directory/"}
+COORDINATOR = ("Maria Robles, Manager of Administration and Public Information, Tampa Bay Regional Planning Council. "
+               "Phone: 727-570-5151 ext. 11. Email: maria@tbrpc.org. "
+               "Mail: 4000 Gateway Centre Blvd., Suite 100, Pinellas Park, Florida 33782.")
+
+
+def page_policy(slug, title, lede, sections, aside_h):
+    def links(sec):
+        ls = [(l["text"], POLICY_LINKS[l["href"]]) for l in sec.get("links", []) if l["href"] in POLICY_LINKS]
+        return f'<p>{" ".join(f"<a href=\"{u}\">{esc(t)}</a>" for t, u in ls)}</p>' if ls else ""
+    body = "".join(
+        f'<h2>{esc(sec["heading"])}</h2>' + "".join(f"<p>{esc(x)}</p>" for x in sec["paragraphs"])
+        + (f'<ul>{"".join(f"<li>{esc(b)}</li>" for b in sec["bullets"])}</ul>' if sec.get("bullets") else "")
+        + links(sec) for sec in sections)
+    return head(f"{title} | Bay Soundings", lede) + f"""
+<main id="main">
+  <article class="story">
+    <header class="story-head wrap-narrow"><h1>{esc(title)}</h1><p class="story-dek">{esc(lede)}</p></header>
+    <div class="story-body wrap-narrow">{body}</div>
+    <footer class="story-foot wrap-narrow">
+      <section class="republish" aria-labelledby="{slug}-contact"><h2 id="{slug}-contact">{aside_h}</h2><p>{esc(COORDINATOR)}</p></section>
+    </footer>
+  </article>
+</main>""" + footer()
+
+
+def page_civil_rights():
+    lede = ("Bay Soundings is published by the Tampa Bay Regional Planning Council, and the Council's "
+            "non-discrimination policy covers it. " + CIVIL["lede"])
+    return page_policy("civil-rights", CIVIL["title"], lede, CIVIL["sections"], "Civil Rights Coordinator")
+
+
+def page_accessibility():
+    sections = [
+        {"heading": "What We Do", "paragraphs": [], "bullets": [
+            "Build every page to work with a keyboard and a screen reader, with text and colors that meet WCAG contrast levels.",
+            "Check every page template with an automated accessibility test before it is published.",
+            "Describe photos with text for people who cannot see them."]},
+        {"heading": "Known Limitations", "paragraphs": [], "bullets": [
+            "Many photos in older stories have no text description yet. We are adding them, starting with the most-read stories.",
+            "Some content comes from other services, such as embedded videos and maps, and is controlled by its provider."]},
+        {"heading": "Tell Us About a Problem", "paragraphs": [
+            "If any part of this website is not accessible to you, contact the Council's accessibility coordinator, listed below. "
+            "Tell us the page and what went wrong, and we will provide the information another way."]},
+        {"heading": "Formal Complaints", "paragraphs": [
+            "The Council's non-discrimination policy describes how to file a complaint."],
+         "links": []},
+    ]
+    html_ = page_policy("accessibility", "Accessibility",
+                        "Bay Soundings is committed to a website everyone can use, meeting the Web Content Accessibility "
+                        "Guidelines (WCAG) 2.1 at Level AA required of state and local governments under Title II of the "
+                        "Americans with Disabilities Act.", sections, "Accessibility Coordinator")
+    return html_.replace("<p>The Council&#x27;s non-discrimination policy describes how to file a complaint.</p>",
+                         '<p>The <a href="civil-rights.html">Council&#x27;s non-discrimination policy</a> describes how to file a complaint.</p>')
+
+
 def page_events():
     evs = event_dates()
     return head("Events | Bay Soundings", "Bay-related events and activities around Tampa Bay.", "events") + f"""
@@ -635,7 +694,7 @@ def favicon():
 
 
 def main():
-    out = {"index.html": page_home(), "stories.html": page_stories(), "events.html": page_events()}
+    out = {"index.html": page_home(), "stories.html": page_stories(), "events.html": page_events(), "civil-rights.html": page_civil_rights(), "accessibility.html": page_accessibility()}
     for k in SECTIONS:
         out[f"section-{k}.html"] = page_section(k)
     for s in STORIES:

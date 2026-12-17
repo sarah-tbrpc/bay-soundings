@@ -1,0 +1,152 @@
+{
+ "title": "Non-Discrimination and Civil Rights",
+ "lede": "The Council does not discriminate in its programs, services, decisions, or operations. Contact the Civil Rights Coordinator with a question or a complaint.",
+ "sections": [
+  {
+   "heading": "Non-Discrimination Policy",
+   "paragraphs": [
+    "The Tampa Bay Regional Planning Council is committed to full compliance with all applicable federal civil rights laws. The Council does not discriminate on the basis of race, color, national origin, age, disability, sex, or any other protected characteristic in its programs, services, decisions, or operations.",
+    "The Council is responsible for compliance with the nondiscrimination requirements in Title 40 of the Code of Federal Regulations, Parts 5 and 7: Nondiscrimination in Programs or Activities Receiving Assistance from the Environmental Protection Agency.",
+    "The Council prohibits intimidation or retaliation against any person or group for exercising their rights under these laws and regulations, including people who take part in or oppose actions the laws protect. Allegations of intimidation or retaliation are addressed promptly and thoroughly."
+   ],
+   "bullets": [],
+   "links": []
+  },
+  {
+   "heading": "Who Can File a Complaint",
+   "paragraphs": [
+    "You may file a complaint with the Civil Rights Coordinator if you believe you experienced discrimination or bias because of:"
+   ],
+   "bullets": [
+    "Race, color, or national origin",
+    "Sex",
+    "Age",
+    "Disability",
+    "Religion",
+    "Marital status",
+    "Veteran or military status",
+    "Genetic information",
+    "Any other status protected by law"
+   ],
+   "links": []
+  },
+  {
+   "heading": "How to File a Complaint",
+   "paragraphs": [
+    "Send your complaint to the Civil Rights Coordinator by email at maria@tbrpc.org or in writing to 4000 Gateway Centre Blvd., Suite 100, Pinellas Park, Florida 33782. To discuss a concern first, call 727-570-5151 ext. 11. File as soon as possible after the incident.",
+    "Include:"
+   ],
+   "bullets": [
+    "Your name and contact information",
+    "What happened and why you believe it was discrimination",
+    "The date and place it happened",
+    "Names of the people involved, if known",
+    "Any documents or witnesses that support your complaint"
+   ],
+   "links": [
+    {
+     "text": "Contact the Council",
+     "href": "contact.html"
+    }
+   ]
+  },
+  {
+   "heading": "Language Assistance",
+   "paragraphs": [
+    "For help with information in a language other than English, contact the Civil Rights Coordinator at 727-570-5151 ext. 11 or maria@tbrpc.org.",
+    "The Council's Disaster Planning Guides and evacuation maps for Citrus, Hernando, and Manatee counties are available in Spanish."
+   ],
+   "bullets": [],
+   "links": []
+  },
+  {
+   "heading": "Disability Accommodations",
+   "paragraphs": [
+    "To request a sign language interpreter, materials in another format, or another accommodation for a meeting or program, contact the Civil Rights Coordinator. Make your request as early as you can before the meeting.",
+    "If any part of this website or a posted document is not accessible to you, contact Maria Robles at maria@tbrpc.org or 727-570-5151 ext. 11."
+   ],
+   "bullets": [],
+   "links": [
+    {
+     "text": "Accessibility Statement",
+     "href": "accessibility.html"
+    },
+    {
+     "text": "How to Attend a Meeting",
+     "href": "attend.html"
+    }
+   ]
+  },
+  {
+   "heading": "Equal Employment Opportunity",
+   "paragraphs": [
+    "The Council is an Equal Opportunity Employer and a drug-free workplace and adheres to ADA standards of employment. Its policy prohibits discrimination and harassment involving employees, job applicants, consultants, vendors, and visitors to the Council office. The policy covers additional categories, including sexual orientation, gender identity, pregnancy, and citizenship status."
+   ],
+   "bullets": [],
+   "links": [
+    {
+     "text": "Equal Opportunity Employer Statement",
+     "href": "careers.html"
+    }
+   ]
+  },
+  {
+   "heading": "Related Policies",
+   "paragraphs": [
+    "The Council is subject to Florida's Sunshine Law on open meetings (Chapter 286, Florida Statutes) and to Florida's public records law."
+   ],
+   "bullets": [],
+   "links": [
+    {
+     "text": "Accessibility Statement",
+     "href": "accessibility.html"
+    },
+    {
+     "text": "How to Attend a Meeting",
+     "href": "attend.html"
+    },
+    {
+     "text": "Request a Public Record",
+     "href": "public-records.html"
+    }
+   ]
+  }
+ ],
+ "aside": {
+  "heading": "Civil Rights Coordinator",
+  "text": "Maria Robles, Manager of Administration and Public Information. Phone: 727-570-5151 ext. 11. Email: maria@tbrpc.org. Mail: 4000 Gateway Centre Blvd., Suite 100, Pinellas Park, Florida 33782.",
+  "links": [
+   {
+    "text": "Contact the Council",
+    "href": "contact.html"
+   },
+   {
+    "text": "Staff Directory",
+    "href": "staff.html"
+   }
+  ]
+ },
+ "sources": [
+  "https://tbrpc.org/ (footer popup: Non-Discrimination Statement and Civil Rights Information; Maria Robles, Civil Rights Coordinator, maria@tbrpc.org; 40 C.F.R. Parts 5 and 7; protected bases; retaliation policy)",
+  "https://tbrpc.org/ (footer popup: TBRPC's Website Accessibility Statement; Maria Robles, maria@tbrpc.org, (727) 570-5151 ext. 11)",
+  "https://tbrpc.org/ (footer: written contact at 4000 Gateway Centre Blvd., Suite 100, Pinellas Park, Florida 33782)",
+  "https://tbrpc.org/about/careers/ (Equal Opportunity Employer, Drug Free Workplace, adheres to ADA standards of employment; protected categories; covers employees, job applicants, consultants, vendors, and visitors to the facility)",
+  "https://tbrpc.org/about/staff-directory/ (Maria Robles, Manager of Administration/Public Information, ext. 11; Spanish translations; trilingual in Spanish, English, and French)",
+  "https://tbrpc.org/dpg/ (2026 guides and evacuation maps with Spanish translations for Citrus, Hernando, and Manatee counties)",
+  "https://tbrpc.org/about/ (Sunshine Law statement, Chapter 286 F.S.; Records Management Liaison Officer)",
+  "/home/user/2027-web-update/docs/01-discovery.md (non-discrimination notice page replaces the site-wide popup)"
+ ],
+ "unverified": [
+  "Removed: 'The Council receives federal financial assistance, including grants from the EPA.' The rfps page mentions an FY27 Brownfields Assessment Grant and 'future EPA grants', but does not state current federal funding outright. Staff to confirm before restoring.",
+  "Removed: the sentences saying 40 C.F.R. Parts 5 and 7 carry out Title VI of the Civil Rights Act of 1964 and describing what Title VI prohibits. tbrpc.org does not mention Title VI, and the federal source could not be checked (web search was unavailable in this pass).",
+  "Removed: 'You may also file directly with the federal agency that funds the program, such as the EPA.' The federal complaint process could not be checked.",
+  "Removed: the 'Time Limit for Complaints' section and its 180-day figure (federal agency rule, for EPA 40 C.F.R. 7.120). The federal source could not be checked, and tbrpc.org states no Council deadline or response time.",
+  "Removed: Florida Relay 711. It does not appear on tbrpc.org and could not be checked externally. Other prototype pages (contact, attend, recording) still show it.",
+  "tbrpc.org names Maria Robles as the contact for civil rights complaints and website accessibility only. It does not say who handles meeting accommodation or language requests. Routing these to her is the prototype's assumption.",
+  "tbrpc.org publishes no Title VI plan, language assistance (LEP) plan, complaint form, or written complaint procedure. The list of what to include in a complaint is suggested wording for staff to confirm. tbrpc.org also does not say that written complaints may be mailed. The address used is the office address the site gives for written contact.",
+  "tbrpc.org does not say whether interpreters or translations other than Spanish are provided, or whether they are free. The live site's GTranslate widget offers several languages, and the rebuild plan lists GTranslate as 'decide later'.",
+  "tbrpc.org does not say how far ahead accommodation requests are needed. The prototype's attend.html says three business days, which is also unconfirmed.",
+  "tbrpc.org gives Maria Robles' title as 'Manager of Administration/Public Information'. Other prototype pages (staff, contact, accessibility, media) call her Public Information Officer and should be corrected.",
+  "Spelling: tbrpc.org uses 'Non-Discrimination' in the notice heading and 'nondiscrimination' in the C.F.R. reference. This page uses 'Non-Discrimination' in headings."
+ ]
+}
