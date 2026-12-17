@@ -339,7 +339,7 @@ img.is-portrait { object-position: 50% 15%; }
 .lang-btn:hover, .lang-btn[aria-expanded="true"] { border-color: var(--teal); background: var(--shoal); }
 .lang-btn .globe { width: 14px; height: 14px; }
 .quick-sub { margin-left: 8px; }
-.drop { position: absolute; left: 0; top: calc(100% + 12px); z-index: 20; min-width: 224px; padding: 20px 24px 12px; background: var(--channel); color: #fff;
+.drop { position: absolute; left: 0; top: calc(100% + 12px); z-index: 20; width: max-content; min-width: 160px; padding: 12px 24px; background: var(--channel); color: #fff;
   border-radius: 12px; box-shadow: 0 16px 32px -16px rgba(18, 60, 72, .5); }
 .lang .drop { left: auto; right: 0; }
 .drop ul, .mega ul { list-style: none; margin: 0; padding: 0; }
@@ -348,7 +348,7 @@ img.is-portrait { object-position: 50% 15%; }
 .drop a[aria-current] { color: var(--shoal-line); font-weight: 600; }
 .drop a[aria-current]::after { content: ""; width: 6px; height: 11px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
 .m-label { margin: 0 0 12px; font: 700 .75rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--shoal-line); }
-.drop .m-label { margin-bottom: 4px; }
+.drop .m-label { margin: 8px 0 4px; }
 .drop :focus-visible { outline-color: #fff; }
 
 .mega { position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-top: 1px solid var(--rule); max-height: calc(100vh - 80px); overflow-y: auto;
