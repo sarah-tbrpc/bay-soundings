@@ -367,7 +367,9 @@ img.is-portrait { object-position: 50% 15%; }
 .m-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 .m-links a { display: block; padding: 6px 0; font-weight: 600; font-size: .9375rem; color: var(--channel); text-decoration: none; }
 .m-links a:hover, .m-links a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
-.mega-next { margin: 0; padding: 14px 0; background: var(--shoal); font-size: .9375rem; color: var(--ink); }
+.mega-next { margin: 0; padding: 14px 0; background: var(--buoy); font-size: .9375rem; color: #fff; }
+.mega-next a { color: #fff; }
+.mega-next :focus-visible { outline-color: #fff; }
 .mega-next .wrap { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .mega-next a { font-weight: 600; }
 .m-cal { margin-left: auto; text-decoration: none; }

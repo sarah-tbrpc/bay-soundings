@@ -895,7 +895,7 @@ def page_about():
 def page_sponsors():
     sponsors = [("Tampa Bay Regional Planning Council", "https://tbrpc.org/", "assets/tbrpc-logo.png", 600, 105),
                 ("Tampa Bay Estuary Program", "https://tbep.org/", "assets/tbep-logo.png", 1213, 232),
-                ("Florida Department of Transportation, District Seven", "https://www.fdot.gov/info/moredot/districts/dist7.shtm", "assets/fdot-logo.png", 0, 0)]
+                ("Florida Department of Transportation, District Seven", "https://www.fdot.gov/info/moredot/districts/dist7.shtm", "assets/fdot-logo.webp", 1125, 496)]
     cards = "".join(f'''<li><a href="{u}"><span class="sp-logo">{f'<img src="{src}" width="{w}" height="{h}" alt="" loading="lazy">' if w else ""}</span>
       <span class="sp-name">{n}</span></a></li>''' for n, u, src, w, h in sponsors)
     body = ("<p>Thank you to these sponsors for making Bay Soundings possible, with our deepest appreciation for your commitment to celebrating and preserving Florida's largest open-water estuary.</p>"
