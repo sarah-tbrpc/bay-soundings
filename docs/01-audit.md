@@ -45,7 +45,7 @@ confirming from the server side.
 - **Until fixed:** log in at `https://baysoundings.com/wp-login.php`, typed
   exactly. Don't log in from the warning page: on `http://` the password is
   sent unencrypted.
-- **Ask Liquid Web** why `/wp-admin/` hangs over HTTPS (PHP and server error
+- **Ask the host** why `/wp-admin/` hangs over HTTPS (PHP and server error
   logs around the time of a failed load). A plugin making a slow outside call
   when the admin starts up, such as a license or update check, is a common cause.
 - **Then** force HTTPS (below) and add `define('FORCE_SSL_ADMIN', true);` to
@@ -80,12 +80,43 @@ problems; a long HSTS setting is hard to undo.
 | MonsterInsights (Google Analytics) | 11.3.0 | |
 | Site Kit by Google | 1.191.0 | Overlaps MonsterInsights. |
 | UserFeedback, OptinMonster | REST namespaces present | |
-| Kirki, Redirection, Post Duplicator, Regenerate Thumbnails, SearchWP Live Ajax Search | present | |
+| Kirki | 6.4.1 | **Crashing the editor; see the Kirki error below.** |
+| Redirection, Post Duplicator, Regenerate Thumbnails, SearchWP Live Ajax Search | present | |
 
 Latest plugin versions could not be compared from the sandbox (wordpress.org is
 blocked there). **Dashboard → Updates** in wp-admin is the definitive list.
 
-Hosting looks like Liquid Web (a `liquidweb/harbor` REST namespace).
+Hosting: a cPanel account (`/home1/tbrpc/public_html`), PHP 8.5.13, per WordPress's own error email of 2026-12-06. (An earlier guess of Liquid Web, from a `liquidweb/harbor` REST namespace, was wrong: that namespace comes from a plugin library.)
+
+## Kirki error: fix first (reported 2026-12-06)
+
+WordPress emailed softwaregroup@tbrpc.org: a fatal error in **Kirki 6.4.1** while
+opening post 29713 ("The geography of hope") in the editor.
+
+What happens: when the editor opens a post, WordPress deletes that post's old
+autosave. Kirki 6 hooks into every deletion and looks up its own database table
+`wp_kirki_stages`, which **does not exist**, so the page dies. Any post with a
+stale autosave can fail to open for editing, and other deletions (trashing posts,
+cleaning revisions) can fail the same way.
+
+Likely cause: Kirki updated itself from the 4.x/5.x line, the settings library
+Squaretype was built on, to 6.x, which is a much larger rewrite with its own
+database tables, and its table setup never ran.
+
+Fix, in order:
+
+1. Back up the database.
+2. **Plugins → Kirki → Deactivate, then Activate.** Activation is when a plugin
+   creates its tables. Then open post 29713 for editing and click Update.
+3. If the error comes back, **roll Kirki back to the last 5.x release** (the
+   free WP Rollback plugin, or the "Previous versions" list on Kirki's
+   wordpress.org page) and **turn off auto-updates for Kirki** on the Plugins
+   page. Squaretype 4.0.1 predates Kirki 6.
+4. Check the Customizer (Appearance → Customize) and the homepage still look
+   right, since the theme's colors and fonts are Kirki settings.
+
+The new custom theme will not use Kirki, which removes this risk for good.
+The `/wp-admin/` hang above may be related; check it again after the fix.
 
 ## Findings, highest priority first
 
