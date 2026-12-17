@@ -416,33 +416,35 @@ def nav_link(key, text, href, current):
 
 
 def mega(current):
-    """The Menu panel, laid out like tbrpc.org's: page list on the left, what's new on the right."""
-    groups = [[("home", "Home", "index.html"), ("stories", "All Stories", "stories.html"), ("events", "Events", "events.html")],
-              [(k, n, f"section-{k}.html") for k, n in NAV], RESOURCES[1:]]
-    links = "".join('<ul class="mega-links">' + "".join(nav_link(*g, current) for g in grp) + "</ul>" for grp in groups)
-    stories = [x for x in STORIES if x.get("image")][:2]
-    news = "".join(f'''<li><a class="m-thumb" href="{x["url"]}" tabindex="-1" aria-hidden="true">{img(x, "medium", sizes="160px")}</a>
-          <div><p class="m-sec">{SECTIONS[x["section"]]["name"]}</p><a class="m-title" href="{x["url"]}">{esc(x["title"])}</a>
-          <p class="m-meta">{nice_date(x["dt"])}</p></div></li>''' for x in stories)
-    evs = "".join(f'''<li><p class="m-date" aria-hidden="true"><span>{e["dt"]:%b}</span>{e["dt"].day}</p>
-          <div><a class="m-title" href="{e["page"]}">{esc(e["title"])}</a><p class="m-meta">{e["dt"]:%A}, {nice_date(e["dt"])} &middot; {esc(e["host"])}</p></div></li>''' for e in UPCOMING[:2])
+    """The Menu panel: the six topics with their chart drawings, then the latest story and the site's pages."""
+    tiles = "".join(f'''<li><a href="section-{k}.html"{" aria-current=\"page\"" if k == current else ""}><img src="assets/topic-{k}.svg" width="1600" height="720" alt="" loading="lazy">
+          <span class="t-name">{v["name"]}</span><span class="t-blurb">{esc(v["blurb"])}</span></a></li>''' for k, v in SECTIONS.items())
+    pages = [("home", "Home", "index.html"), ("stories", "All Stories", "stories.html"), *RESOURCES]
+    x = next(x for x in STORIES if x.get("image"))
+    e = UPCOMING[0] if UPCOMING else None
+    nxt = (f'<p class="mega-next"><span class="wrap"><span>Next event: <a href="{e["page"]}">{esc(e["title"])}</a>, {e["dt"]:%A}, {nice_date(e["dt"])}</span>'
+           f'<a class="m-cal" href="events.html">Full Calendar {ARROW}</a></span></p>') if e else ""
     return f'''<nav class="mega" id="mega" aria-label="Menu" hidden>
     <div class="wrap mega-grid">
-      <div class="mega-col">{links}</div>
-      <div class="mega-feed">
-        <div class="mega-mission">
-          <div><p class="m-label">About Bay Soundings</p>
-            <p class="m-text">News and issues affecting Tampa Bay, Florida's largest open-water estuary, and the people, places and creatures that make it so compelling.</p>
-            <a class="m-more" href="about.html">Who We Are {ARROW}</a></div>
-          <a class="m-logo" href="about.html#tbrpc"><span>A publication of</span><img src="assets/tbrpc-logo.png" width="600" height="105" alt="Tampa Bay Regional Planning Council" loading="lazy"></a>
-        </div>
-        <div class="mega-row">
-          <div><p class="m-label">Latest Stories</p><ul class="m-list">{news}</ul><a class="m-more" href="stories.html">All Stories {ARROW}</a></div>
-          <div><p class="m-label">Upcoming Events</p><ul class="m-list">{evs}</ul><a class="m-more" href="events.html">Full Calendar {ARROW}</a></div>
-        </div>
+      <div><p class="mega-label">Topics</p><ul class="topic-tiles">{tiles}</ul></div>
+      <div class="mega-side">
+        <p class="mega-label m-story-label">Latest Story</p>
+        <a class="m-story" href="{x["url"]}">{img(x, "medium", sizes="300px")}<span class="t-name">{esc(x["title"])}</span><span class="t-blurb">{nice_date(x["dt"])}</span></a>
+        <p class="mega-label">Bay Soundings</p>
+        <ul class="m-links">{"".join(nav_link(*g, current) for g in pages)}</ul>
       </div>
     </div>
+    {nxt}
   </nav>'''
+
+
+def topic_svg(key):
+    """A topic drawing as its own file, so the Menu loads it only when opened. Same look as the mini-chart CSS."""
+    inner = re.sub(r"^<svg[^>]*>", "", masthead_svg(key, 3, "mini-chart"))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" preserveAspectRatio="xMaxYMid slice"><style>'
+            "path{vector-effect:non-scaling-stroke;stroke-linecap:round}.contours path{fill:none;stroke:#9cc3cb}"
+            ".channel{fill:none;stroke:#a3236f;stroke-width:1.4;stroke-dasharray:10 8;opacity:.55}.buoy{fill:#a3236f;opacity:.7}text{display:none}"
+            '</style><rect width="1600" height="720" fill="#dcecef"/>' + inner)
 
 
 def drop(key, label, items, current):
@@ -859,7 +861,7 @@ def page_simple(slug, title, lede, body, current="", wide=False):
     return head(f"{title} | Bay Soundings", lede, current or slug) + f"""
 <main id="main">
   <article class="story page-{slug}">
-    <header class="story-head wrap-narrow"><h1>{esc(title)}</h1><p class="story-dek">{esc(lede)}</p></header>
+    <header class="story-head {"wrap" if wide else "wrap-narrow"}"><h1>{esc(title)}</h1><p class="story-dek">{esc(lede)}</p></header>
     <div class="story-body {"wrap" if wide else "wrap-narrow"}">{body}</div>
   </article>
 </main>""" + footer()
@@ -891,12 +893,15 @@ def page_about():
 
 
 def page_sponsors():
-    sponsors = [("Tampa Bay Regional Planning Council", "https://tbrpc.org/"), ("Tampa Bay Estuary Program", "https://tbep.org/"),
-                ("Florida Department of Transportation, District Seven", "https://www.fdot.gov/info/moredot/districts/dist7.shtm")]
+    sponsors = [("Tampa Bay Regional Planning Council", "https://tbrpc.org/", "assets/tbrpc-logo.png", 600, 105),
+                ("Tampa Bay Estuary Program", "https://tbep.org/", "assets/tbep-logo.png", 1213, 232),
+                ("Florida Department of Transportation, District Seven", "https://www.fdot.gov/info/moredot/districts/dist7.shtm", "assets/fdot-logo.png", 0, 0)]
+    cards = "".join(f'''<li><a href="{u}"><span class="sp-logo">{f'<img src="{src}" width="{w}" height="{h}" alt="" loading="lazy">' if w else ""}</span>
+      <span class="sp-name">{n}</span></a></li>''' for n, u, src, w, h in sponsors)
     body = ("<p>Thank you to these sponsors for making Bay Soundings possible, with our deepest appreciation for your commitment to celebrating and preserving Florida's largest open-water estuary.</p>"
-            '<ul class="sponsor-list">' + "".join(f'<li>{f"<a href=\"{u}\">{n}</a>" if u else n}</li>' for n, u in sponsors) + "</ul>"
+            f'<ul class="sponsor-grid">{cards}</ul>'
             f"<h2>Become a Sponsor</h2><p>For information on sponsoring Bay Soundings, contact {ALANA}.</p>")
-    return page_simple("sponsors", "Our Sponsors", "The organizations that make Bay Soundings possible.", body)
+    return page_simple("sponsors", "Our Sponsors", "The organizations that make Bay Soundings possible.", body, wide=True)
 
 
 def page_glossary():
@@ -932,7 +937,6 @@ def page_subscribe():
     </div>
   </article>
   {subscribe_band()}
-  {tbrpc_band(["newsletters", "abcm", "stormwater"], "tb-sub")}
 </main>""" + footer()
 
 
@@ -1221,6 +1225,8 @@ def main():
     for name, doc in out.items():
         (HERE / name).write_text(doc)
     (HERE / "assets" / "favicon.svg").write_text(favicon())
+    for k in SECTIONS:
+        (HERE / "assets" / f"topic-{k}.svg").write_text(topic_svg(k))
     (HERE / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     print(f"wrote {len(out)} pages")
     for k in SECTIONS:
