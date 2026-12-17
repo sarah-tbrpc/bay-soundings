@@ -534,7 +534,7 @@ def card(story, size="medium", dek=True, h="h3", sizes="(min-width: 900px) 33vw,
 
 
 def headline_item(story):
-    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a> <time datetime="{story["date"][:10]}">{story["dt"]:%b} {story["dt"].day}</time></li>"""
+    return f"""<li><a href="{story["url"]}">{esc(story["title"])}</a><p class="meta">{f'<span>{esc(story["byline"])}</span> ' if story["byline"] else ""}<time datetime="{story["date"][:10]}">{nice_date(story["dt"])}</time></p></li>"""
 
 
 def event_dates():

@@ -123,11 +123,12 @@ p { margin: 0; }
 .section-tile h3 { font-size: 1.75rem; }
 .section-blurb { color: var(--muted); font-size: .9375rem; min-height: 3em; }
 .tile-media img, .tile-media .img-fallback { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); }
-.headlines { list-style: none; padding: 0; margin: .25rem 0 0; display: grid; gap: .65rem; }
+.headlines { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 16px; }
 .headlines li { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.3; }
 .headlines a { color: var(--channel); text-decoration: none; }
 .headlines a:hover { text-decoration: underline; }
-.headlines time { font: .8125rem var(--sans); color: var(--muted); margin-left: .35rem; white-space: nowrap; }
+.headlines li { display: grid; gap: 4px; }
+.headlines .meta { font: .8125rem var(--sans); gap: 0 12px; }
 
 /* Events: dates set like chart soundings */
 .event-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
