@@ -892,7 +892,7 @@ def page_about():
 
 def page_sponsors():
     sponsors = [("Tampa Bay Regional Planning Council", "https://tbrpc.org/"), ("Tampa Bay Estuary Program", "https://tbep.org/"),
-                ("Florida Department of Transportation, District Seven", "")]
+                ("Florida Department of Transportation, District Seven", "https://www.fdot.gov/info/moredot/districts/dist7.shtm")]
     body = ("<p>Thank you to these sponsors for making Bay Soundings possible, with our deepest appreciation for your commitment to celebrating and preserving Florida's largest open-water estuary.</p>"
             '<ul class="sponsor-list">' + "".join(f'<li>{f"<a href=\"{u}\">{n}</a>" if u else n}</li>' for n, u in sponsors) + "</ul>"
             f"<h2>Become a Sponsor</h2><p>For information on sponsoring Bay Soundings, contact {ALANA}.</p>")
