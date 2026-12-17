@@ -41,7 +41,10 @@ h1 a:hover, h2 a:hover, h3 a:hover { text-decoration: underline; text-decoration
 p { margin: 0; }
 
 .wrap { width: min(100% - 2 * var(--gap), var(--wrap)); margin-inline: auto; }
-.wrap-narrow { width: min(100% - 2 * var(--gap), var(--narrow)); margin-inline: auto; }
+/* Every page lines up with the header: content starts at the logo edge, and running text keeps a readable measure */
+.wrap-narrow { width: min(100% - 2 * var(--gap), var(--wrap)); margin-inline: auto; }
+.wrap-narrow > * { max-width: var(--narrow); }
+.story-head > *, .story-hero > * { max-width: 880px; }
 .wrap-wide { width: min(100% - 2 * var(--gap), 1100px); margin-inline: auto; }
 
 .skip { position: absolute; left: -999px; top: 0; background: var(--channel); color: #fff; padding: .75rem 1rem; z-index: 10; }
@@ -173,10 +176,10 @@ p { margin: 0; }
 .story-actions .btn { padding: .55rem .95rem; font-size: .875rem; }
 .story-hero { margin-block: 2rem 0; }
 /* the story's top photo is never cropped: whole photo, no taller than the screen, centered */
-.story-hero img { width: auto; height: auto; max-width: 100%; max-height: 80vh; margin-inline: auto; border-radius: var(--radius); }
+.story-hero img { width: auto; height: auto; max-width: 100%; max-height: 80vh; border-radius: var(--radius); }
 /* fixed-shape crops (cards, tiles): keep the top of tall photos, where faces usually are */
 img.is-portrait { object-position: 50% 15%; }
-.story-hero figcaption, .story-body figcaption { font: italic .9375rem/1.45 var(--serif); color: var(--muted); margin-top: .6rem; max-width: var(--narrow); margin-inline: auto; }
+.story-hero figcaption, .story-body figcaption { font: italic .9375rem/1.45 var(--serif); color: var(--muted); margin-top: .6rem; max-width: var(--narrow); }
 .story-body { font-family: var(--serif); font-size: 1.25rem; line-height: 1.65; padding-top: 2.25rem; }
 .story-body > * + * { margin-top: 1.25em; }
 .story-body h2, .story-body h3 { margin-top: 2em; font-size: 1.6rem; }

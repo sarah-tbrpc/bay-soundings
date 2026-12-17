@@ -1066,7 +1066,7 @@ def page_story(s):
         </div>
       </div>
     </header>
-    {f'''<figure class="story-hero wrap-wide">{img(s, "full", sizes="(min-width: 1200px) 1100px, 100vw", eager=True)}
+    {f'''<figure class="story-hero wrap-narrow">{img(s, "full", sizes="(min-width: 960px) 880px, 100vw", eager=True)}
       {f"<figcaption>{esc(im.get('caption'))}</figcaption>" if im.get("caption") else ""}</figure>''' if im else ""}
     <div class="story-body wrap-narrow">
       {s["body"]}
