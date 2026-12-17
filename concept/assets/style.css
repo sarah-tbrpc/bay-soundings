@@ -321,6 +321,8 @@ img.is-portrait { object-position: 50% 15%; }
 .invite .btn { margin-top: .25rem; background: #fff; }
 .chart path { stroke-linecap: round; }
 
+/* hidden must win over component display rules (filters and the calendar toggle it) */
+[hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Event hosts: Bay Soundings in buoy magenta, TBRPC in channel teal */
